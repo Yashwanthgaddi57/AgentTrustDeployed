@@ -67,15 +67,17 @@ jobs:
       - name: Lint for correctness errors
         run: ruff check --select E9,F63,F7,F82 packages apps/control-plane apps/gateway apps/worker integrations scripts tests
 
-      - name: Run unit and integration tests
-        run: pytest
-
+      # Migrations run first: the suite uses the PostgreSQL URL from the job
+      # environment, so the schema must exist before pytest creates its data.
       - name: Apply migrations
         working-directory: database
         run: alembic upgrade head
 
       - name: Seed demo data
         run: python database/seeds/seed.py
+
+      - name: Run unit and integration tests
+        run: pytest
 
       - name: Start control plane and gateway
         run: |

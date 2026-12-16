@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </header>
       <main className="relative flex flex-1 items-center justify-center px-4 py-10">{children}</main>
       <footer className="relative container flex flex-wrap items-center justify-between gap-2 py-6 text-[11px] text-muted-foreground">
-        <p>© {new Date().getFullYear()} AgentTrust contributors</p>
+        <p>© {new Date().getFullYear()} AgentTrust</p>
         <div className="flex gap-4">
           <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link href="/terms" className="hover:text-foreground">Terms</Link>

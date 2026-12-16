@@ -22,29 +22,35 @@ export function PageHero({
   className?: string;
 }) {
   return (
-    <div className={cn("relative overflow-hidden border-b", className)}>
-      <div className="pointer-events-none absolute inset-0 grid-background opacity-60" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-primary/10 to-transparent" />
-      <div className="container relative py-16 sm:py-20">
+    <div className={cn("relative overflow-hidden border-b border-border", className)}>
+      <div className="pointer-events-none absolute inset-0 inspection-grid opacity-50" />
+      <div className="pointer-events-none absolute inset-y-10 left-0 w-px gate-rule opacity-50" />
+      <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brass/10 blur-3xl" />
+      <div className="container relative py-16 sm:py-24">
         <div className="max-w-3xl">
           {eyebrow ? (
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
+            <div className="mb-5 flex items-center gap-3 text-[12px] text-muted-foreground">
+              <span className="h-px w-8 bg-brass/70" aria-hidden />
+              {eyebrow}
+            </div>
           ) : null}
-          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">{description}</p>
+          <h1 className="text-balance text-4xl leading-[1.06] sm:text-6xl">{title}</h1>
+          <p className="mt-5 max-w-2xl text-[13.5px] leading-7 text-muted-foreground sm:text-[15px]">
+            {description}
+          </p>
           {primary || secondary ? (
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               {primary ? (
                 <Button asChild size="lg">
-                  <Link href={primary.href}>
-                    {primary.label}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  <Link href={primary.href}>{primary.label}</Link>
                 </Button>
               ) : null}
               {secondary ? (
                 <Button asChild size="lg" variant="outline">
-                  <Link href={secondary.href}>{secondary.label}</Link>
+                  <Link href={secondary.href}>
+                    {secondary.label}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </Button>
               ) : null}
             </div>

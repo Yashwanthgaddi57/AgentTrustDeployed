@@ -1,22 +1,26 @@
 import { ArrowDown, CheckCircle2, KeyRound, Layers, Lock, ScrollText, ShieldAlert, Wallet } from "lucide-react";
 
 const checks = [
-  { icon: KeyRound, label: "Authenticate agent", detail: "RS256 credential · issuer & audience · revocation" },
+  { icon: KeyRound, label: "Authenticate agent", detail: "RS256 credential · issuer and audience · revocation" },
   { icon: Layers, label: "Resolve tool", detail: "Project registry · explicit tool allowlist" },
   { icon: ShieldAlert, label: "Evaluate policy", detail: "Deterministic rules · deny overrides · default deny" },
-  { icon: Lock, label: "Security controls", detail: "Secrets, PII, SSRF, cross-tenant, prompt-injection signals" },
+  { icon: Lock, label: "Security controls", detail: "Secrets, PII, SSRF, cross-tenant, injection signals" },
   { icon: Wallet, label: "Budget check", detail: "Transactional reservation · per-request limits" },
-  { icon: ScrollText, label: "Record & return", detail: "Hash-chained audit event · structured decision" },
+  { icon: ScrollText, label: "Record and return", detail: "Hash-chained audit event · structured decision" },
 ];
 
 export function ArchitectureDiagram() {
   return (
-    <div className="rounded-2xl border bg-card p-5 sm:p-7">
-      <div className="grid gap-5 lg:grid-cols-[1fr_auto_1.25fr_auto_1fr] lg:items-center">
-        <div className="rounded-xl border border-dashed p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Caller</p>
-          <p className="mt-1 text-sm font-semibold">AI Agent</p>
-          <p className="mt-1 text-xs text-muted-foreground">
+    <div className="overflow-hidden rounded-sm border border-border bg-card">
+      <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-5 py-3">
+        <p className="font-mono text-[10.5px] text-muted-foreground">request path · gateway</p>
+        <p className="font-mono text-[10px] text-brass">deterministic · fail-closed</p>
+      </div>
+      <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[0.8fr_auto_1.35fr_auto_1fr] lg:items-center">
+        <div className="border-l-2 border-brass/60 pl-4">
+          <p className="font-mono text-[10px] text-muted-foreground">caller</p>
+          <p className="display mt-1 text-xl">AI agent</p>
+          <p className="mt-2 text-[11.5px] leading-5 text-muted-foreground">
             Holds only a short-lived AgentTrust credential. No downstream API keys.
           </p>
         </div>
@@ -25,20 +29,18 @@ export function ArchitectureDiagram() {
           <ArrowDown className="h-4 w-4 -rotate-90" />
         </div>
 
-        <div className="rounded-xl border bg-background p-4">
+        <div className="rounded-sm border border-brass/25 bg-background/60 p-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold">AgentTrust Gateway</p>
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">
-              enforce
-            </span>
+            <p className="text-[13px] font-medium">AgentTrust gateway</p>
+            <span className="font-mono text-[10px] text-brass">enforce</span>
           </div>
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 divide-y divide-border/70">
             {checks.map((check) => (
-              <div key={check.label} className="flex items-start gap-2 rounded-lg border bg-card/60 px-2.5 py-2">
-                <check.icon className="mt-0.5 h-3.5 w-3.5 text-primary" />
+              <div key={check.label} className="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0">
+                <check.icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass" />
                 <div>
-                  <p className="text-[11px] font-medium">{check.label}</p>
-                  <p className="text-[10px] text-muted-foreground">{check.detail}</p>
+                  <p className="text-[11.5px] font-medium">{check.label}</p>
+                  <p className="text-[10.5px] text-muted-foreground">{check.detail}</p>
                 </div>
               </div>
             ))}
@@ -49,25 +51,25 @@ export function ArchitectureDiagram() {
           <ArrowDown className="h-4 w-4 -rotate-90" />
         </div>
 
-        <div className="space-y-3">
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+        <div className="divide-y divide-border">
+          <div className="pb-3">
+            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-forest">
               <CheckCircle2 className="h-3.5 w-3.5" /> ALLOW
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              The gateway executes the tool with scoped downstream credentials.
+            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
+              Executes with scoped downstream credentials.
             </p>
           </div>
-          <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
-            <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">REQUIRE_APPROVAL</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Nothing executes. A human approves the exact request digest first.
+          <div className="py-3">
+            <p className="text-[11.5px] font-medium text-warning">REQUIRE_APPROVAL</p>
+            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
+              Nothing executes. A person approves the exact digest.
             </p>
           </div>
-          <div className="rounded-xl border border-red-500/25 bg-red-500/5 p-4">
-            <p className="text-xs font-semibold text-red-600 dark:text-red-400">DENY</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              The protected tool is never invoked. The decision is audited.
+          <div className="pt-3">
+            <p className="text-[11.5px] font-medium text-destructive">DENY</p>
+            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
+              The tool is never invoked. The decision is audited.
             </p>
           </div>
         </div>

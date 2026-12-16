@@ -7,8 +7,8 @@ export function BrandMark({ className }: { className?: string }) {
     <svg viewBox="0 0 32 32" className={cn("h-6 w-6", className)} aria-hidden>
       <defs>
         <linearGradient id="at-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#3b82f6" />
-          <stop offset="100%" stopColor="#22d3ee" />
+          <stop offset="0%" stopColor="#e3c47c" />
+          <stop offset="100%" stopColor="#9a742f" />
         </linearGradient>
       </defs>
       <path

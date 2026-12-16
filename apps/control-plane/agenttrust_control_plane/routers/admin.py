@@ -16,7 +16,6 @@ from agenttrust.core.models import (
     BackgroundJob,
     Organization,
     PlatformSetting,
-    Subscription,
     User,
 )
 from agenttrust.core.redis_client import redis_available
@@ -140,9 +139,6 @@ def admin_metrics(admin: User = Depends(require_super_admin), db: Session = Depe
         "organizations": int(db.scalar(select(func.count()).select_from(Organization)) or 0),
         "users": int(db.scalar(select(func.count()).select_from(User)) or 0),
         "agents": int(db.scalar(select(func.count()).select_from(Agent)) or 0),
-        "active_subscriptions": int(
-            db.scalar(select(func.count()).select_from(Subscription).where(Subscription.status == "ACTIVE")) or 0
-        ),
         "failed_jobs_30d": int(
             db.scalar(
                 select(func.count()).select_from(BackgroundJob).where(

@@ -40,19 +40,8 @@ AgentTrust's hypothesis is that teams want the whole boundary — identity, dete
 1. **Enforcement, not observation.** The product is judged by whether denied actions never execute.
 2. **Deterministic and reproducible.** No LLM in the authorization path; exact policy version recorded.
 3. **Approval binding.** Digest-bound single-use tokens instead of a status flag.
-4. **Self-host first.** The gateway runs next to workloads; no data-plane dependency on a vendor.
-5. **Honest boundaries.** The threat model names bypass paths and residual risk.
-
-## Pricing hypothesis (not validated)
-
-| Plan | Price | Intent |
-| --- | --- | --- |
-| Developer | $0 | Self-host, core engine, 3 agents |
-| Pro | $29/mo | Hosted control plane, approvals, 90-day audit |
-| Team | $149/mo | Unlimited agents, advanced RBAC, alerts, CI |
-| Enterprise | Custom | SSO, private deployment, custom retention |
-
-Billing is sandbox-only in this release; no payment provider is integrated and no revenue exists. Prices are a configurable starting point for interviews.
+4. **Independent data plane.** The gateway runs next to workloads with no vendor dependency.
+5. **Explicit threat model.** The threat model names bypass paths and residual risk.
 
 ## Risks to the thesis
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from datetime import UTC, datetime
 
@@ -18,6 +19,7 @@ from agenttrust.core.executor import MOCK_HANDLERS, validate_arguments
 from agenttrust.core.models import (
     AgentToolAssignment,
     AuthorizationRequest,
+    MCPServer,
     Project,
     Tool,
     ToolCredential,
@@ -283,7 +285,50 @@ async def test_tool(
         except Exception as exc:
             return {"ok": False, "detail": f"Connectivity check failed: {exc}"}
         return {"ok": True, "detail": "Endpoint passes destination and SSRF checks."}
+    if tool.tool_type == "MCP":
+        return await _test_mcp_tool(db, ctx, tool)
     return {"ok": False, "detail": f"Connectivity testing is not implemented for {tool.tool_type}."}
+
+
+async def _test_mcp_tool(db: Session, ctx: AuthContext, tool: Tool) -> dict:
+    """Connect to the bound MCP server and check that it lists the tool."""
+    from agenttrust.core.executor import assert_destination_allowed
+    from agenttrust.core.mcp_client import HTTP_TRANSPORTS, list_mcp_tools, server_to_config
+
+    server = db.get(MCPServer, tool.mcp_server_id) if tool.mcp_server_id else None
+    if server is None or server.org_id != ctx.org.id:
+        return {"ok": False, "detail": "This tool is not linked to a registered MCP server."}
+
+    config = server_to_config(server)
+    if config.transport.upper() in HTTP_TRANSPORTS:
+        try:
+            await assert_destination_allowed(config.endpoint, [config.endpoint], allow_private=False)
+        except Exception as exc:
+            return {"ok": False, "detail": f"Destination check failed: {exc}"}
+
+    try:
+        tools, info, _ = await asyncio.wait_for(
+            list_mcp_tools(config), timeout=config.timeout_seconds + 5
+        )
+    except asyncio.TimeoutError:
+        return {"ok": False, "detail": "The MCP server did not answer in time."}
+    except Exception as exc:
+        return {"ok": False, "detail": f"MCP connection failed: {str(exc)[:300]}"}
+
+    names = [entry["name"] for entry in tools]
+    remote_tool = tool.handler or tool.name
+    if remote_tool not in names:
+        return {
+            "ok": False,
+            "detail": f"The MCP server does not list the tool '{remote_tool}'.",
+            "tools": len(names),
+        }
+    return {
+        "ok": True,
+        "detail": f"MCP server answered. It lists {len(names)} tool(s), including '{remote_tool}'.",
+        "server": info.get("name") or server.name,
+        "tools": len(names),
+    }
 
 
 @router.post("/{tool_id}/credentials")

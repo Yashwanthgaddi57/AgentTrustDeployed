@@ -5,12 +5,10 @@ import { usePathname } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
-  BookOpen,
   CheckCheck,
   ChevronDown,
   ChevronsUpDown,
   Command,
-  ExternalLink,
   LogOut,
   Menu,
   Search,
@@ -78,7 +76,7 @@ export function Topbar({
   });
 
   const currentOrg = organizations.find((org) => org.id === orgId);
-  const segments = pathname.split("/").filter(Boolean);
+  const segments = (pathname ?? "").split("/").filter(Boolean);
   const unread = notificationData?.unread ?? 0;
 
   return (
@@ -206,12 +204,6 @@ export function Topbar({
                 <Settings className="h-3.5 w-3.5" /> Workspace settings
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/docs" className="gap-2 text-xs">
-                <BookOpen className="h-3.5 w-3.5" /> Documentation
-                <ExternalLink className="ml-auto h-3 w-3 text-muted-foreground" />
-              </Link>
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -230,11 +222,6 @@ export function Topbar({
             <DropdownMenuItem asChild>
               <Link href="/dashboard/settings" className="gap-2 text-xs">
                 <UserRound className="h-3.5 w-3.5" /> Account & workspace
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/docs" className="gap-2 text-xs">
-                <BookOpen className="h-3.5 w-3.5" /> Documentation
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />

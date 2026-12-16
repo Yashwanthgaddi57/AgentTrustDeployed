@@ -161,7 +161,7 @@ export function SecurityPlayground() {
   const noAgents = Boolean(scenario) && (scenario?.agents.length ?? 0) === 0;
 
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card">
+    <div className="overflow-hidden rounded-sm border border-border bg-card">
       <div className="flex flex-col gap-1 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold">Interactive agent security playground</p>
@@ -175,19 +175,22 @@ export function SecurityPlayground() {
       </div>
 
       {signedOut ? (
-        <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-          <LogIn className="h-8 w-8 text-muted-foreground/60" />
-          <p className="mt-3 text-sm font-medium">Sign in to evaluate your own agents</p>
-          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            The playground runs against the agents, tools and policies in your workspace, so it needs a
-            session. Nothing is seeded or simulated for you.
-          </p>
-          <div className="mt-5 flex gap-2">
-            <Button asChild size="sm">
-              <Link href="/login">Sign in</Link>
-            </Button>
+        <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <LogIn className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+            <div>
+              <p className="text-xs font-medium">Run a real evaluation in your own workspace</p>
+              <p className="mt-0.5 max-w-md text-[11px] leading-5 text-muted-foreground">
+                The playground reads your agents, tools and policies. It needs a session, and it runs nothing.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 gap-2">
             <Button asChild size="sm" variant="outline">
               <Link href="/register">Create account</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/login">Sign in</Link>
             </Button>
           </div>
         </div>
@@ -274,7 +277,7 @@ export function SecurityPlayground() {
                 <p className="mt-1.5 text-muted-foreground">{error}</p>
               </div>
             ) : noWorkspace ? (
-              <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center">
+              <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-sm border border-dashed p-6 text-center">
                 <ShieldQuestion className="h-8 w-8 text-muted-foreground/60" />
                 <p className="mt-3 text-xs font-medium">Loading your workspace</p>
                 <p className="mt-1 max-w-xs text-[11px] text-muted-foreground">
@@ -282,7 +285,7 @@ export function SecurityPlayground() {
                 </p>
               </div>
             ) : noAgents ? (
-              <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center">
+              <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-sm border border-dashed p-6 text-center">
                 <ShieldQuestion className="h-8 w-8 text-muted-foreground/60" />
                 <p className="mt-3 text-xs font-medium">No agents in this workspace yet</p>
                 <p className="mt-1 max-w-xs text-[11px] text-muted-foreground">
@@ -293,7 +296,7 @@ export function SecurityPlayground() {
                 </Button>
               </div>
             ) : result ? (
-              <div className={cn("animate-fade-in rounded-xl border p-4", toneClasses)}>
+              <div className={cn("animate-fade-in rounded-sm border p-4", toneClasses)}>
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-semibold">{result.decision}</p>
                   {result.decision === "ALLOW" ? (
@@ -333,11 +336,11 @@ export function SecurityPlayground() {
                   </div>
                 ) : null}
                 <p className="mt-3 text-[10px] text-muted-foreground">
-                  Evaluation only — the tool was not executed. No LLM is involved in the decision.
+                  Simulation only. The gateway returns the decision and the tool stays untouched.
                 </p>
               </div>
             ) : (
-              <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center">
+              <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-sm border border-dashed p-6 text-center">
                 <ShieldQuestion className="h-8 w-8 text-muted-foreground/60" />
                 <p className="mt-3 text-xs font-medium">Pick an agent and evaluate</p>
                 <p className="mt-1 max-w-xs text-[11px] text-muted-foreground">

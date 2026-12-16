@@ -45,7 +45,7 @@ interface SimulationResult {
 
 export default function PolicyDetailPage() {
   const params = useParams<{ id: string }>();
-  const policyId = params.id;
+  const policyId = params?.id ?? "";
   const queryClient = useQueryClient();
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
   const [rulesText, setRulesText] = useState("");

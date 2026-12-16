@@ -16,6 +16,9 @@ dependencies = [
   "bcrypt>=4.1",
   "redis>=5.0",
   "httpx>=0.27",
+  # Downstream MCP discovery and tool execution (agenttrust.core.mcp_client).
+  "mcp>=2.0,<3",
+  "httpx2>=2.14",
   "jsonschema>=4.20",
   "python-dotenv>=1.0",
 ]

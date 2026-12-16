@@ -24,10 +24,14 @@ os.environ.update(
         "APP_NAME": "AgentTrust Test",
         "APP_SECRET_KEY": "test-only-secret-key-" + "x" * 40,
         "DEMO_MODE": "false",
-        "DATABASE_URL": f"sqlite+pysqlite:///{(_TMP / 'test.db').as_posix()}",
+        "DATABASE_URL": os.environ.get(
+            "DATABASE_URL", f"sqlite+pysqlite:///{(_TMP / 'test.db').as_posix()}"
+        ),
         "REDIS_URL": "redis://127.0.0.1:6399/0",
         "AGENT_KEYS_FILE": (_TMP / "agent_keys.json").as_posix(),
         "POLICY_BUNDLE_PATH": str(ROOT / "policies" / "examples"),
+        # Tests start MCP servers on loopback; the SSRF guard stays on elsewhere.
+        "GATEWAY_ALLOW_PRIVATE_EGRESS": "true",
     }
 )
 

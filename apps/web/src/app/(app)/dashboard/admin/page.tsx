@@ -31,7 +31,6 @@ interface AdminMetrics {
   organizations: number;
   users: number;
   agents: number;
-  active_subscriptions: number;
   failed_jobs_30d: number;
 }
 
@@ -111,11 +110,10 @@ export default function AdminPage() {
         description="Cross-organization operational view. These endpoints are authorized by a super-admin flag, not by organization membership."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Organizations" value={metrics.data?.organizations ?? "—"} icon={<Building2 className="h-3.5 w-3.5" />} />
         <StatCard label="Users" value={metrics.data?.users ?? "—"} icon={<Users className="h-3.5 w-3.5" />} />
         <StatCard label="Agents" value={metrics.data?.agents ?? "—"} icon={<Activity className="h-3.5 w-3.5" />} />
-        <StatCard label="Active subscriptions" value={metrics.data?.active_subscriptions ?? "—"} />
         <StatCard
           label="Failed jobs (30d)"
           value={metrics.data?.failed_jobs_30d ?? "—"}

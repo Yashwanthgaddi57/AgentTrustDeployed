@@ -18,6 +18,11 @@ export const metadata: Metadata = {
       "The security and authorization layer for autonomous AI. Default-deny enforcement for AI agent tool calls.",
     type: "website",
   },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

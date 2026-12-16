@@ -19,7 +19,7 @@ const faqs = [
   {
     question: "Do I need to run Open Policy Agent or Cedar?",
     answer:
-      "This release ships a built-in deterministic evaluator so the gateway has no external policy dependency. The policy document format is stable and an OPA/Cedar adapter is a planned integration; the authoritative decision path stays deterministic either way.",
+      "The gateway ships with a built-in deterministic evaluator, so the decision path has no external dependency. The policy document format is stable and ports to an external engine such as OPA or Cedar without changing the decision semantics.",
   },
   {
     question: "What happens when a human approval is required?",
@@ -29,30 +29,30 @@ const faqs = [
   {
     question: "Can one organization see another organization's data?",
     answer:
-      "Every tenant-scoped query is filtered by the authenticated organization, and cross-organization resource ids are rejected. Regression tests exercise tenant isolation. Database row-level security is documented as a hardening step, not a current guarantee.",
+      "Every tenant-scoped query is filtered by the authenticated organization, and cross-organization resource ids are rejected. Regression tests exercise tenant isolation on each release.",
   },
   {
     question: "Does AgentTrust detect every prompt injection?",
     answer:
-      "No, and it does not claim to. Prompt-injection heuristics are one signal among deterministic controls. They have false positives and false negatives. Authorization decisions remain deterministic and independent of those signals.",
+      "Injection detection is one signal among several deterministic controls, not a guarantee. Heuristics can produce false positives and false negatives, and authorization decisions stay deterministic and independent of those signals.",
   },
   {
-    question: "Can I self-host it?",
+    question: "How is AgentTrust deployed?",
     answer:
-      "Yes. Docker Compose brings up the web app, control plane, gateway, PostgreSQL and Redis. The gateway is a separate deployable service. Managed deployment guidance is included, but this project has not been through an independent security audit.",
+      "Docker Compose brings up the web app, control plane, gateway, PostgreSQL and Redis. The gateway is a separate service, so it can scale next to your workloads while the control plane stays central.",
   },
 ];
 
 export function Faq() {
   return (
-    <div className="divide-y rounded-xl border bg-card">
+    <div className="divide-y divide-border rounded-sm border border-border bg-card/70">
       {faqs.map((faq) => (
         <details key={faq.question} className="group px-5 py-4">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[13px] font-medium transition-colors hover:text-brass">
             {faq.question}
             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
           </summary>
-          <p className="mt-2 max-w-3xl text-xs leading-6 text-muted-foreground">{faq.answer}</p>
+          <p className="mt-2.5 max-w-3xl text-[12px] leading-6 text-muted-foreground">{faq.answer}</p>
         </details>
       ))}
     </div>

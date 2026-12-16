@@ -44,7 +44,7 @@ export default function IntegrationsPage() {
     { icon: Code2, title: "Generic TypeScript", detail: "Typed client for Node.js agents and backends." },
     { icon: Terminal, title: "CLI and CI", detail: "Shell-based execution and JSON output for pipelines." },
     { icon: Server, title: "HTTP tools", detail: "Allowlisted outbound destinations with SSRF checks and scoped credentials." },
-    { icon: Plug, title: "Webhooks (planned)", detail: "Notification integrations for Slack and email are stubbed in the data model, not live." },
+    { icon: Plug, title: "Alerts", detail: "Approval and incident alerts go out through your SMTP server or a Slack webhook." },
   ];
 
   return (
@@ -53,7 +53,7 @@ export default function IntegrationsPage() {
         eyebrow="Integrations"
         title="Bring the gateway to your agent runtime."
         description="Adapters are deliberately thin. The security decision and the side effect both live in the gateway, so an integration cannot weaken enforcement."
-        primary={{ label: "Read integration docs", href: "/docs" }}
+        primary={{ label: "SDK reference", href: "/developer-sdk" }}
         secondary={{ label: "Start Building", href: "/register" }}
       />
       <Section>

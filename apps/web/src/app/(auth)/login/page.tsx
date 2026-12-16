@@ -2,21 +2,20 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Loader2, LogIn, TriangleAlert } from "lucide-react";
+import { Loader2, LogIn, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/lib/auth";
 
 export default function LoginPage() {
-  const { login, demoLogin } = useAuth();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<"form" | "demo" | null>(null);
+  const [pending, setPending] = useState<"form" | null>(null);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -26,17 +25,6 @@ export default function LoginPage() {
       await login(email, password);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed");
-      setPending(null);
-    }
-  }
-
-  async function handleDemo() {
-    setError(null);
-    setPending("demo");
-    try {
-      await demoLogin();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Demo sign in failed. Is the control plane running?");
       setPending(null);
     }
   }
@@ -89,21 +77,6 @@ export default function LoginPage() {
               Sign in
             </Button>
           </form>
-
-          <div className="relative">
-            <Separator />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-[10px] uppercase tracking-widest text-muted-foreground">
-              or
-            </span>
-          </div>
-
-          <Button variant="outline" className="w-full" onClick={() => void handleDemo()} disabled={pending !== null}>
-            {pending === "demo" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-            Explore the demo workspace
-          </Button>
-          <p className="text-center text-[11px] text-muted-foreground">
-            Demo data is synthetic. Requires a seeded, running control plane.
-          </p>
 
           <p className="text-center text-[11px] text-muted-foreground">
             No account?{" "}

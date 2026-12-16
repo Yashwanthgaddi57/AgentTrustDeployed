@@ -20,4 +20,5 @@ RUN pip install ./packages/core ./apps/control-plane ./apps/gateway ./packages/c
 
 EXPOSE 8000
 
-CMD ["uvicorn", "agenttrust_control_plane.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Apply migrations on start (idempotent), then serve on $PORT (Render sets it).
+CMD ["sh", "-c", "cd database && alembic upgrade head && exec uvicorn agenttrust_control_plane.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

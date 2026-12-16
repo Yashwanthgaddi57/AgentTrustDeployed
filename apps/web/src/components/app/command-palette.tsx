@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  BookOpen,
   Bot,
   ClipboardCheck,
   FlaskConical,
@@ -33,7 +31,6 @@ const commands = [
   { href: "/dashboard/budgets", label: "Budgets", group: "Navigate", icon: Wallet },
   { href: "/dashboard/playground", label: "Playground", group: "Navigate", icon: ShieldHalf },
   { href: "/dashboard/settings", label: "Settings", group: "Navigate", icon: Settings },
-  { href: "/docs", label: "Documentation", group: "Resources", icon: BookOpen },
   { href: "/security", label: "Threat model", group: "Resources", icon: ShieldHalf },
 ];
 
@@ -110,9 +107,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         </div>
         <div className="flex items-center justify-between border-t px-3 py-2 text-[10px] text-muted-foreground">
           <span>↑↓ navigate · ↵ open</span>
-          <Link href="/docs" onClick={() => onOpenChange(false)} className="hover:text-foreground">
-            Quick start guide
-          </Link>
         </div>
       </DialogContent>
     </Dialog>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Query
@@ -13,7 +14,7 @@ from agenttrust.core.config import get_settings
 from agenttrust.core.constants import AgentStatus, RiskLevel
 from agenttrust.core.crypto import canonical_json, get_key_manager, new_jti, sha256_hex
 from agenttrust.core.db import get_db
-from agenttrust.core.exceptions import Conflict, NotFound, ValidationError
+from agenttrust.core.exceptions import Conflict, NotFound, PermissionDenied, ValidationError
 from agenttrust.core.models import (
     Agent,
     AgentCredential,
@@ -35,6 +36,9 @@ SETTINGS = get_settings()
 
 VALID_ENVIRONMENTS = {"development", "staging", "production"}
 VALID_RISK = {r.value for r in RiskLevel}
+# Tool ids have the form ``tool_<hex>``. Names are lowercase snake_case and
+# can never match this pattern, so the check stays unambiguous.
+_TOOL_ID_RE = re.compile(r"^tool_[0-9a-f]{8,}$")
 
 
 class CreateAgentRequest(BaseModel):
@@ -143,10 +147,24 @@ def create_agent(
     tool_ids: list[str] = []
     for reference in payload.allowed_tools:
         tool = db.scalar(
-            select(Tool).where(Tool.org_id == ctx.org.id, Tool.name == reference)
-        ) or db.get(Tool, reference)
-        if tool is None or tool.org_id != ctx.org.id:
-            raise ValidationError(f"Tool '{reference}' was not found in this organization.")
+            select(Tool).where(
+                Tool.org_id == ctx.org.id,
+                Tool.project_id == payload.project_id,
+                Tool.name == reference,
+            )
+        )
+        if tool is None and _TOOL_ID_RE.match(reference):
+            candidate = db.get(Tool, reference)
+            if (
+                candidate is not None
+                and candidate.org_id == ctx.org.id
+                and candidate.project_id == payload.project_id
+            ):
+                tool = candidate
+        if tool is None:
+            raise ValidationError(
+                f"Tool '{reference}' was not found in this project."
+            )
         tool_names.append(tool.name)
         tool_ids.append(tool.id)
 
@@ -424,6 +442,10 @@ def assign_tool(
     tool = db.get(Tool, payload.tool_id)
     if tool is None or tool.org_id != ctx.org.id:
         raise NotFound("Tool not found.")
+    if tool.project_id != agent.project_id:
+        raise PermissionDenied(
+            "Tools can only be assigned within the agent's project."
+        )
     existing = db.scalar(
         select(AgentToolAssignment).where(
             AgentToolAssignment.agent_id == agent.id, AgentToolAssignment.tool_id == tool.id

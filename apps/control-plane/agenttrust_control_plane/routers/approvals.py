@@ -15,7 +15,6 @@ from agenttrust.core.crypto import sha256_hex
 from agenttrust.core.db import get_db
 from agenttrust.core.exceptions import Conflict, NotFound, PermissionDenied, ValidationError
 from agenttrust.core.models import ApprovalDecision, ApprovalRequest, Notification
-from agenttrust.core.servicenow import send_approval_to_servicenow
 from agenttrust.core.tokens import issue_approval_token
 
 from agenttrust_control_plane.deps import AuthContext, require_permission
@@ -28,8 +27,10 @@ class DecisionRequest(BaseModel):
     reason: str = Field(default="", max_length=2000)
 
 
-def _get_approval(db: Session, ctx: AuthContext, approval_id: str) -> ApprovalRequest:
-    approval = db.get(ApprovalRequest, approval_id)
+def _get_approval(
+    db: Session, ctx: AuthContext, approval_id: str, *, for_update: bool = False
+) -> ApprovalRequest:
+    approval = db.get(ApprovalRequest, approval_id, with_for_update=for_update)
     if approval is None or approval.org_id != ctx.org.id:
         raise NotFound("Approval request not found.")
     return approval
@@ -182,7 +183,8 @@ def approve(
     ctx: AuthContext = Depends(require_permission("approval:decide")),
     db: Session = Depends(get_db),
 ):
-    approval = _get_approval(db, ctx, approval_id)
+    # Lock the row so two approvers cannot decide the same request at once.
+    approval = _get_approval(db, ctx, approval_id, for_update=True)
     return _decide(db, ctx, approval, "approve", payload.reason)
 
 
@@ -193,5 +195,5 @@ def reject(
     ctx: AuthContext = Depends(require_permission("approval:decide")),
     db: Session = Depends(get_db),
 ):
-    approval = _get_approval(db, ctx, approval_id)
+    approval = _get_approval(db, ctx, approval_id, for_update=True)
     return _decide(db, ctx, approval, "reject", payload.reason)

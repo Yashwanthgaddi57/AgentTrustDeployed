@@ -1,0 +1,238 @@
+# Render Blueprint for AgentTrust.
+#
+# How to deploy:
+#   1. Push this repository to GitHub.
+#   2. In the Render Dashboard choose "New +" -> "Blueprint" and select the repo.
+#   3. Render reads this file and prompts for the secrets marked `sync: false`.
+#      - AGENT_TOKEN_PRIVATE_KEY_PEM / AGENT_TOKEN_PUBLIC_KEY_PEM:
+#        run `python scripts/render_keys.py` and paste the two escaped values.
+#      - DEMO_PASSWORD / SECURITY_PASSWORD: passwords for the seeded accounts.
+#   4. After the first deploy, run the demo seed once in the control plane Shell:
+#        python database/seeds/seed.py
+#
+# Notes:
+#   - Free plans are for testing only. Free Postgres expires after 30 days, free
+#     web services sleep when idle, and background workers have no free plan.
+#     Upgrade plans before real use.
+#   - The control plane container runs `alembic upgrade head` on every start.
+#   - The gateway is a public web service with its own agent-token auth so that
+#     external agents can reach it. Make it a private service (`type: pserv`) and
+#     use internal hostport if agents run only inside Render's private network.
+
+databases:
+  - name: agenttrust-db
+    plan: free
+    postgresMajorVersion: "16"
+
+services:
+  - type: keyvalue
+    name: agenttrust-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+  # ---------------------------------------------------------------------------
+  # Control plane API (public; the browser calls it directly)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: agenttrust-control-plane
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/control-plane.Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: agenttrust-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: agenttrust-redis
+          type: keyvalue
+          property: connectionString
+      - key: FRONTEND_URL
+        fromService:
+          name: agenttrust-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: GATEWAY_URL
+        fromService:
+          name: agenttrust-gateway
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: BACKEND_URL
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CONTROL_PLANE_URL
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: AUTH_ISSUER
+        value: agenttrust-control-plane
+      - key: AUTH_AUDIENCE
+        value: agenttrust-gateway
+      - key: AGENT_TOKEN_PRIVATE_KEY_PEM
+        sync: false
+      - key: AGENT_TOKEN_PUBLIC_KEY_PEM
+        sync: false
+      - key: CREDENTIAL_ENCRYPTION_KEY
+        sync: false
+      - key: POLICY_ENGINE
+        value: builtin
+      - key: POLICY_BUNDLE_PATH
+        value: ./policies/examples
+      - key: DEMO_MODE
+        value: "false"
+      - key: DEMO_EMAIL
+        value: demo@agenttrust.dev
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: SECURITY_EMAIL
+        value: security@agenttrust.dev
+      - key: SECURITY_PASSWORD
+        sync: false
+      - key: GATEWAY_ALLOW_PRIVATE_EGRESS
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+
+  # ---------------------------------------------------------------------------
+  # Enforcement gateway (agents authenticate with short-lived RS256 tokens)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: agenttrust-gateway
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/gateway.Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECRET_KEY
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: APP_SECRET_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: agenttrust-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: agenttrust-redis
+          type: keyvalue
+          property: connectionString
+      - key: FRONTEND_URL
+        fromService:
+          name: agenttrust-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: AUTH_ISSUER
+        value: agenttrust-control-plane
+      - key: AUTH_AUDIENCE
+        value: agenttrust-gateway
+      # Same signing key as the control plane, copied with fromService.
+      - key: AGENT_TOKEN_PRIVATE_KEY_PEM
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: AGENT_TOKEN_PRIVATE_KEY_PEM
+      - key: AGENT_TOKEN_PUBLIC_KEY_PEM
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: AGENT_TOKEN_PUBLIC_KEY_PEM
+      - key: CREDENTIAL_ENCRYPTION_KEY
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: CREDENTIAL_ENCRYPTION_KEY
+      - key: GATEWAY_ALLOW_PRIVATE_EGRESS
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+
+  # ---------------------------------------------------------------------------
+  # Background worker (expired reservations, approvals, audit chain checks)
+  # ---------------------------------------------------------------------------
+  - type: worker
+    name: agenttrust-worker
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/worker.Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECRET_KEY
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: APP_SECRET_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: agenttrust-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: agenttrust-redis
+          type: keyvalue
+          property: connectionString
+      - key: FRONTEND_URL
+        fromService:
+          name: agenttrust-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: AGENT_TOKEN_PRIVATE_KEY_PEM
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: AGENT_TOKEN_PRIVATE_KEY_PEM
+      - key: AGENT_TOKEN_PUBLIC_KEY_PEM
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: AGENT_TOKEN_PUBLIC_KEY_PEM
+      - key: CREDENTIAL_ENCRYPTION_KEY
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: CREDENTIAL_ENCRYPTION_KEY
+      - key: WORKER_INTERVAL_SECONDS
+        value: "60"
+      - key: LOG_LEVEL
+        value: INFO
+
+  # ---------------------------------------------------------------------------
+  # Web app (Next.js; NEXT_PUBLIC_* values are baked in at build time)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: agenttrust-web
+    runtime: node
+    rootDir: apps/web
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          name: agenttrust-control-plane
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXT_PUBLIC_GATEWAY_URL
+        fromService:
+          name: agenttrust-gateway
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL

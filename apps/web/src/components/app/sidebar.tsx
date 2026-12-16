@@ -11,8 +11,10 @@ import {
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
+  Plug,
   ScrollText,
   Settings,
+  ShieldCheck,
   ShieldHalf,
   Siren,
   Wallet,
@@ -33,6 +35,7 @@ const groups = [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
       { href: "/dashboard/agents", label: "Agents", icon: Bot },
       { href: "/dashboard/tools", label: "Tools", icon: Wrench },
+      { href: "/dashboard/integrations", label: "Integrations", icon: Plug },
       { href: "/dashboard/policies", label: "Policies", icon: ShieldHalf },
       { href: "/dashboard/approvals", label: "Approvals", icon: ClipboardCheck, badge: true },
       { href: "/dashboard/playground", label: "Playground", icon: Activity },
@@ -45,6 +48,7 @@ const groups = [
       { href: "/dashboard/audit", label: "Audit log", icon: ScrollText },
       { href: "/dashboard/testing", label: "Agent testing", icon: FlaskConical },
       { href: "/dashboard/incidents", label: "Incidents", icon: Siren },
+      { href: "/dashboard/security", label: "Security posture", icon: ShieldCheck },
     ],
   },
   {
@@ -132,7 +136,7 @@ export function Sidebar({
                 const active =
                   item.href === "/dashboard"
                     ? pathname === "/dashboard"
-                    : pathname.startsWith(item.href);
+                    : (pathname?.startsWith(item.href) ?? false);
                 const link = (
                   <Link
                     href={item.href}

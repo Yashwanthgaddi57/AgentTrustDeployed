@@ -246,6 +246,40 @@ export interface TestRunSummary {
   finished_at?: string | null;
 }
 
+export interface MCPDiscoveredTool {
+  id: string;
+  server_id: string;
+  name: string;
+  description: string;
+  input_schema: Record<string, unknown>;
+  status: string;
+  last_seen_at: string;
+}
+
+export interface MCPServer {
+  id: string;
+  name: string;
+  description: string;
+  project_id?: string | null;
+  transport: string;
+  endpoint: string;
+  command: string;
+  command_args: string[];
+  auth_type: string;
+  credential_hint: string;
+  environment: string;
+  timeout_ms: number;
+  status: string;
+  capabilities: Record<string, unknown>;
+  server_info: Record<string, unknown>;
+  last_connected_at?: string | null;
+  last_error: string;
+  tool_count?: number;
+  created_at: string;
+  updated_at: string;
+  tools?: MCPDiscoveredTool[];
+}
+
 export interface GatewayStatus {
   kill_switch: boolean;
   active_agents: number;

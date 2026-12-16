@@ -264,6 +264,8 @@ class Tool(Base, TimestampMixin):
     input_schema: Mapped[dict] = mapped_column(JSON, default=dict)
     output_schema: Mapped[dict] = mapped_column(JSON, default=dict)
     required_scopes: Mapped[list] = mapped_column(JSON, default=list)
+    # Set when the tool type is MCP: the downstream server this tool calls.
+    mcp_server_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     risk_classification: Mapped[str] = mapped_column(String(16), default="MEDIUM")
     data_classification: Mapped[str] = mapped_column(String(32), default="internal")
     allowed_destinations: Mapped[list] = mapped_column(JSON, default=list)
@@ -653,7 +655,7 @@ class TestResult(Base):
 
 
 # ---------------------------------------------------------------------------
-# Integrations, notifications, billing, platform
+# Integrations, notifications, platform
 # ---------------------------------------------------------------------------
 
 
@@ -665,6 +667,61 @@ class Integration(Base, TimestampMixin):
     provider: Mapped[str] = mapped_column(String(48))
     config_redacted: Mapped[dict] = mapped_column(JSON, default=dict)
     status: Mapped[str] = mapped_column(String(16), default="CONNECTED")
+
+
+class MCPServer(Base, TimestampMixin):
+    """A downstream MCP server that AgentTrust can connect to.
+
+    Credentials are stored encrypted and are never returned to agents. Only
+    organisation members with tool permissions can manage connections.
+    """
+
+    __tablename__ = "mcp_servers"
+    __table_args__ = (UniqueConstraint("org_id", "name", name="uq_mcp_server_org_name"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_id("mcp"))
+    org_id: Mapped[str] = mapped_column(String(64), ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    project_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="")
+    transport: Mapped[str] = mapped_column(String(24), default="STREAMABLE_HTTP")
+    endpoint: Mapped[str] = mapped_column(String(500), default="")
+    command: Mapped[str] = mapped_column(String(500), default="")
+    command_args: Mapped[list] = mapped_column(JSON, default=list)
+    auth_type: Mapped[str] = mapped_column(String(24), default="NONE")
+    encrypted_credential: Mapped[str] = mapped_column(Text, default="")
+    credential_hint: Mapped[str] = mapped_column(String(120), default="")
+    environment: Mapped[str] = mapped_column(String(32), default="development")
+    timeout_ms: Mapped[int] = mapped_column(Integer, default=20000)
+    status: Mapped[str] = mapped_column(String(16), default="DISABLED", index=True)
+    capabilities: Mapped[dict] = mapped_column(JSON, default=dict)
+    server_info: Mapped[dict] = mapped_column(JSON, default=dict)
+    last_connected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class MCPDiscoveredTool(Base, TimestampMixin):
+    """A tool discovered from a downstream MCP server.
+
+    Discovered tools are recorded but not executable until enabled. Enabling is
+    an explicit administrator action; new tools never receive implicit access.
+    """
+
+    __tablename__ = "mcp_discovered_tools"
+    __table_args__ = (UniqueConstraint("server_id", "name", name="uq_mcp_tool_server_name"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_id("mtool"))
+    org_id: Mapped[str] = mapped_column(String(64), index=True)
+    server_id: Mapped[str] = mapped_column(String(64), ForeignKey("mcp_servers.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="")
+    input_schema: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(16), default="DISCOVERED")
+    # The gateway tool provisioned for this discovered tool. Access is only
+    # possible through that tool, after normal policy evaluation.
+    gateway_tool_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
 
 
 class Notification(Base):
@@ -679,45 +736,6 @@ class Notification(Base):
     severity: Mapped[str] = mapped_column(String(16), default="INFO")
     read: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, index=True)
-
-
-class SubscriptionPlan(Base):
-    __tablename__ = "subscription_plans"
-
-    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_id("plan"))
-    slug: Mapped[str] = mapped_column(String(32), unique=True)
-    name: Mapped[str] = mapped_column(String(64))
-    price_monthly_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    currency: Mapped[str] = mapped_column(String(8), default="USD")
-    features: Mapped[list] = mapped_column(JSON, default=list)
-    limits: Mapped[dict] = mapped_column(JSON, default=dict)
-
-
-class Subscription(Base, TimestampMixin):
-    __tablename__ = "subscriptions"
-
-    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_id("sub"))
-    org_id: Mapped[str] = mapped_column(String(64), ForeignKey("organizations.id", ondelete="CASCADE"), unique=True)
-    plan_id: Mapped[str] = mapped_column(String(64), ForeignKey("subscription_plans.id"))
-    status: Mapped[str] = mapped_column(String(24), default="ACTIVE")
-    trial_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    provider: Mapped[str] = mapped_column(String(24), default="sandbox")
-    provider_reference: Mapped[str] = mapped_column(String(200), default="")
-
-
-class BillingEvent(Base):
-    __tablename__ = "billing_events"
-
-    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_id("bil"))
-    org_id: Mapped[str] = mapped_column(String(64), index=True)
-    subscription_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    kind: Mapped[str] = mapped_column(String(48), default="sandbox")
-    amount_cents: Mapped[int] = mapped_column(Integer, default=0)
-    currency: Mapped[str] = mapped_column(String(8), default="USD")
-    status: Mapped[str] = mapped_column(String(24), default="SUCCEEDED")
-    details_redacted: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
 
 
 class WebhookEvent(Base):

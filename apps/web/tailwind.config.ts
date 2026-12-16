@@ -1,7 +1,8 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: ["class"],
+  // white theme — darkMode disabled; UI stays light always
+  // darkMode: ["class"],
   content: ["./src/**/*.{ts,tsx,mdx}"],
   theme: {
     container: {
@@ -48,6 +49,8 @@ const config: Config = {
         warning: "#f59e0b",
         danger: "#ef4444",
         navy: "#070b14",
+        brass: "hsl(var(--brass))",
+        forest: "hsl(var(--forest))",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -56,22 +59,30 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "Inter",
-          "Geist",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",
           "Segoe UI",
           "Roboto",
+          "Helvetica Neue",
+          "Arial",
           "sans-serif",
         ],
+        display: [
+          "Iowan Old Style",
+          "Palatino Linotype",
+          "Palatino",
+          "Book Antiqua",
+          "Georgia",
+          "serif",
+        ],
         mono: [
+          "Cascadia Mono",
           "JetBrains Mono",
-          "Geist Mono",
+          "Consolas",
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
-          "Consolas",
           "monospace",
         ],
       },
@@ -84,10 +95,21 @@ const config: Config = {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.35" },
         },
+        "stamp-in": {
+          "0%": { opacity: "0", transform: "rotate(-8deg) scale(1.18)" },
+          "60%": { opacity: "1", transform: "rotate(-3deg) scale(0.98)" },
+          "100%": { opacity: "1", transform: "rotate(-3deg) scale(1)" },
+        },
+        "scan": {
+          "0%": { transform: "translateY(-100%)" },
+          "100%": { transform: "translateY(520%)" },
+        },
       },
       animation: {
         "fade-in": "fade-in 0.25s ease-out",
         "pulse-dot": "pulse-dot 2s ease-in-out infinite",
+        "stamp-in": "stamp-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) 0.35s both",
+        "scan": "scan 5s linear infinite",
       },
     },
   },

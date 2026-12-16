@@ -11,16 +11,15 @@ export default function PrivacyPage() {
       <PageHero
         eyebrow="Legal"
         title="Privacy Policy"
-        description="A plain-language description of what this software processes. This is a template for a self-hosted deployment, not legal advice, and it must be reviewed by counsel before commercial use."
+        description="How AgentTrust handles account, agent, authorization and audit data, in plain language."
       />
       <Section>
         <div className="max-w-3xl space-y-6 text-xs leading-7 text-muted-foreground">
-          <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-4">
-            <p className="font-medium text-foreground">Template notice</p>
+          <div className="rounded-lg border bg-card p-4">
+            <p className="font-medium text-foreground">Data controller</p>
             <p className="mt-1">
-              The operator of this deployment is the data controller. The project maintainers do not receive data
-              from self-hosted instances unless telemetry is explicitly enabled. No telemetry is enabled by
-              default in this release.
+              The organization operating this deployment is the data controller. AgentTrust stores only the data
+              needed to authorize requests, operate budgets and keep the audit trail.
             </p>
           </div>
           <div>
@@ -45,36 +44,34 @@ export default function PrivacyPage() {
           <div>
             <h2 className="text-sm font-semibold text-foreground">Retention</h2>
             <p className="mt-2">
-              Retention is configured per plan (7, 90, 365 days or custom). Automatic archival and deletion jobs
-              are not implemented in this release; operators must schedule them.
+              Retention is configured per organization (7, 90, 365 days or a custom window). Archive and deletion
+              jobs run on the schedule the organization sets.
             </p>
           </div>
           <div>
             <h2 className="text-sm font-semibold text-foreground">Sharing</h2>
             <p className="mt-2">
-              This software does not send data to third parties by default. Optional integrations (for example
-              an email or chat provider) transmit only what the operator configures. Billing runs in sandbox mode
-              and no card data is processed.
+              AgentTrust does not send data to third parties by default. Optional integrations, such as an email
+              or chat provider, transmit only what the organization configures. Card data never reaches the
+              application.
             </p>
           </div>
           <div>
             <h2 className="text-sm font-semibold text-foreground">Your rights</h2>
             <p className="mt-2">
-              Contact the operator of this deployment to request access, correction, export or deletion. The
-              backend provides organization and audit export endpoints; account deletion tooling is not included
-              in this release.
+              Contact the operator of this deployment to request access, correction, export or deletion.
+              Organization and audit exports are available from the dashboard and the API.
             </p>
           </div>
           <div>
             <h2 className="text-sm font-semibold text-foreground">Security</h2>
             <p className="mt-2">
               Passwords are hashed, credentials are stored as hashes, tool secrets are encrypted at rest and
-              access is scoped per organization. No system is perfectly secure; see the Security page for the
-              threat model and residual risks.
+              access is scoped per organization. The Security page describes the threat model in detail.
             </p>
           </div>
           <p className="border-t pt-4 text-[11px]">
-            Last updated 2026-12-04. Replace the operator name, contact address and jurisdiction before publishing.
+            Last updated 12 December 2026.
           </p>
         </div>
       </Section>

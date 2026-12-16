@@ -26,7 +26,6 @@ from agenttrust.core.auth import hash_password  # noqa: E402
 from agenttrust.core.config import get_settings  # noqa: E402
 from agenttrust.core.constants import (  # noqa: E402
     PERMISSIONS,
-    PLAN_DEFINITIONS,
     ROLE_PERMISSIONS,
     ApprovalStatus,
 )
@@ -34,7 +33,6 @@ from agenttrust.core.db import Base, create_db_engine, session_scope  # noqa: E4
 from agenttrust.core.models import (  # noqa: E402
     Agent,
     AgentToolAssignment,
-    BillingEvent,
     Budget,
     Environment,
     Notification,
@@ -48,8 +46,6 @@ from agenttrust.core.models import (  # noqa: E402
     Project,
     Role,
     SecurityIncident,
-    Subscription,
-    SubscriptionPlan,
     TestCase,
     TestSuite,
     Tool,
@@ -163,18 +159,6 @@ def _seed_lookups(session) -> None:
     for role_name in ROLE_PERMISSIONS:
         if not session.scalar(select(Role).where(Role.name == role_name)):
             session.add(Role(name=role_name, description=f"Built-in {role_name.lower()} role"))
-    for definition in PLAN_DEFINITIONS:
-        if not session.scalar(select(SubscriptionPlan).where(SubscriptionPlan.slug == definition["slug"])):
-            session.add(
-                SubscriptionPlan(
-                    slug=definition["slug"],
-                    name=definition["name"],
-                    price_monthly_cents=definition["price_monthly_cents"],
-                    currency=definition["currency"],
-                    features=definition["features"],
-                    limits=definition["limits"],
-                )
-            )
     setting = session.scalar(select(PlatformSetting).where(PlatformSetting.key == "gateway_kill_switch"))
     if setting is None:
         session.add(PlatformSetting(key="gateway_kill_switch", value={"enabled": False}))
@@ -203,7 +187,6 @@ def _delete_demo_org(session, slug: str) -> None:
     tables_in_order = [
         TestCase.__table__,
         TestSuite.__table__,
-        BillingEvent.__table__,
         Notification.__table__,
         SecurityIncident.__table__,
         Budget.__table__,
@@ -216,7 +199,6 @@ def _delete_demo_org(session, slug: str) -> None:
         Agent.__table__,
         Environment.__table__,
         Project.__table__,
-        Subscription.__table__,
         OrganizationMember.__table__,
     ]
     from sqlalchemy import delete
@@ -240,7 +222,10 @@ def seed(reset: bool = False) -> None:
             session, settings.demo_email, settings.demo_password, "Demo Operator"
         )
         security_user = _ensure_user(
-            session, "security@agenttrust.dev", "SecurityPassw0rd!2026", "Security Engineer"
+            session,
+            settings.security_email,
+            settings.security_password,
+            "Security Engineer",
         )
 
         if reset:
@@ -288,10 +273,6 @@ def seed(reset: bool = False) -> None:
                         risk_classification="HIGH" if env_name == "production" else "MEDIUM",
                     )
                 )
-
-        plan = session.scalar(select(SubscriptionPlan).where(SubscriptionPlan.slug == "team"))
-        if not session.scalar(select(Subscription).where(Subscription.org_id == org.id)):
-            session.add(Subscription(org_id=org.id, plan_id=plan.id, status="ACTIVE", provider="sandbox"))
 
         # Tools
         tools: dict[str, Tool] = {}

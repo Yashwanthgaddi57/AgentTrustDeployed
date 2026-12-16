@@ -79,7 +79,7 @@ export default function RuntimeAuthorizationPost() {
       </p>
       <p>
         That is why AgentTrust documents its trusted computing boundary instead of implying omniscience. The
-        value is an honest, testable decision point — not a promise that no other path exists.
+        value is a testable decision point that holds for every action routed through it.
       </p>
     </Article>
   );

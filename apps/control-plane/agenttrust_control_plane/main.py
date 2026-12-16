@@ -25,11 +25,11 @@ from agenttrust_control_plane.routers import (
     approvals,
     audit,
     auth,
-    billing,
     budgets,
     demo,
     gateway_admin,
     incidents,
+    mcp_servers,
     notifications,
     orgs,
     playground,
@@ -59,6 +59,10 @@ app = FastAPI(
         "Authorization decisions are enforced by the separate gateway service."
     ),
     lifespan=lifespan,
+    # Interactive API docs expose the full API shape; disable in production.
+    docs_url=None if SETTINGS.is_production else "/docs",
+    openapi_url=None if SETTINGS.is_production else "/openapi.json",
+    redoc_url=None if SETTINGS.is_production else "/redoc",
 )
 
 app.add_middleware(
@@ -87,12 +91,23 @@ async def agenttrust_error_handler(request: Request, exc: AgentTrustError):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError):
+    # Never echo submitted values (``exc.errors()`` embeds the offending
+    # ``input``) — that would reflect passwords back to the caller and into
+    # client logs. Return only field locations and messages.
+    errors = [
+        {
+            "loc": list(err.get("loc", [])),
+            "msg": err.get("msg", "Invalid value"),
+            "type": err.get("type", "value_error"),
+        }
+        for err in exc.errors()[:20]
+    ]
     return JSONResponse(
         status_code=422,
         content={
             "code": "VALIDATION_ERROR",
             "message": "Request validation failed.",
-            "details": {"errors": exc.errors()[:20]},
+            "details": {"errors": errors},
         },
     )
 
@@ -148,10 +163,10 @@ for module in (
     incidents,
     testing,
     notifications,
-    billing,
     admin,
     playground,
     gateway_admin,
+    mcp_servers,
     demo,
 ):
     app.include_router(module.router)

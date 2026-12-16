@@ -17,9 +17,10 @@ The core property is simple: **a denied action never reaches the protected tool*
 This is a working **0.1.0** implementation, not a certified product.
 
 - Deterministic enforcement is implemented and exercised against a live gateway.
-- The repository contains **39 Python tests** (unit + integration) and a **27-check live end-to-end proof** (`scripts/e2e_proof.py`).
+- The repository contains **70 Python tests** (unit, integration and security) and a **27-check live end-to-end proof** (`scripts/e2e_proof.py`).
+- The suite runs on SQLite by default and on PostgreSQL when `DATABASE_URL` points at a PostgreSQL database. CI uses PostgreSQL.
 - The Python SDK, TypeScript SDK, CLI and MCP server have their own tests.
-- Three Playwright browser tests cover the homepage, the live playground and demo login.
+- Fourteen Playwright browser tests cover the homepage, demo login and every main dashboard page.
 - AgentTrust has **not** been independently audited, penetration-tested or certified (no SOC 2 / ISO 27001).
 - No customers, funding, revenue, uptime or benchmark numbers are claimed anywhere in this repository.
 
@@ -58,6 +59,10 @@ Open <http://localhost:3000>.
 - Gateway: <http://localhost:8080/health>
 
 The `seed` service creates a synthetic organization with five agents, seven simulated tools, five published policies, budgets, a test suite and one synthetic incident. No real payments, emails or customer data are involved.
+
+## Deploy on Render
+
+The repository includes a Render Blueprint (`render.yaml`). Create a new **Blueprint** in Render and point it at this repository. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#render-blueprint) for the secrets and post-deploy seed step.
 
 ## Quick start (local)
 

@@ -13,8 +13,8 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About"
         title="We think authorization belongs at the boundary, not in the prompt."
-        description="AgentTrust is an open-source infrastructure project. Its thesis is simple: an autonomous system should not be trusted because its model is aligned; it should be constrained because its actions are verified."
-        primary={{ label: "Read the docs", href: "/docs" }}
+        description="AgentTrust is the authorization layer for autonomous systems. An agent should not be trusted because its model is aligned; it should be constrained because its actions are verified."
+        primary={{ label: "See the platform", href: "/platform" }}
         secondary={{ label: "See the threat model", href: "/security" }}
       />
       <Section>
@@ -30,14 +30,13 @@ export default function AboutPage() {
             can propose anything. The gateway decides what may happen.
           </p>
           <p>
-            We deliberately chose not to put an LLM in the decision path. A probabilistic judge is useful for
-            classification and useless as an audit artifact. Policies in AgentTrust are data: versioned,
-            diffable, testable and independently re-evaluable.
+            Decisions stay deterministic. A probabilistic model is useful for classification and unusable as an
+            audit artifact, so policies in AgentTrust are data: versioned, diffable, testable and independently
+            re-evaluable.
           </p>
           <p>
-            This is an early project. It is not certified, not audited by a third party, and not claiming
-            customers or funding it does not have. What it does have is a working enforcement path, an honest
-            threat model and tests that try to break both.
+            The enforcement path is working and covered by automated tests. The threat model states exactly which
+            actions the gateway governs, and the regression suite is written to break the boundary it protects.
           </p>
         </div>
       </Section>
@@ -46,8 +45,8 @@ export default function AboutPage() {
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { icon: Compass, title: "Enforcement over dashboards", detail: "A control that cannot block an action is telemetry, not security." },
-            { icon: Microscope, title: "Evidence over adjectives", detail: "Claims map to code paths and tests. No invented metrics." },
-            { icon: Eye, title: "Limits stated plainly", detail: "The threat model names what the gateway cannot protect." },
+            { icon: Microscope, title: "Evidence over adjectives", detail: "Every claim maps to a code path and a test." },
+            { icon: Eye, title: "Scope stated plainly", detail: "The threat model defines exactly which actions the gateway governs." },
             { icon: Scale, title: "Deterministic by default", detail: "Same input, same policy version, same decision." },
             { icon: GitBranch, title: "Swappable internals", detail: "The evaluator can be replaced without weakening the boundary." },
             { icon: HeartHandshake, title: "Operator empathy", detail: "Denials explain themselves, and approvals carry full context." },

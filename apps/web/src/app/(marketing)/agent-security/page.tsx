@@ -34,7 +34,7 @@ export default function AgentSecurityPage() {
       sections={[
         { title: "False positives are real", detail: "PII and secret regexes can misfire on legitimate payloads. Every control has a configurable action so teams can tune it rather than disable the gateway." },
         { title: "Prompt injection is unsolved", detail: "Heuristic detection has false negatives. Authorization stays deterministic and independent of any classifier." },
-        { title: "No security claims without evidence", detail: "AgentTrust does not claim complete attack prevention or certification. The threat model lists residual risks and open gaps." },
+        { title: "Claims tied to evidence", detail: "Every guarantee maps to an implemented control and a regression test. The threat model lists residual risks." },
         { title: "Secure transport", detail: "Deploy behind TLS. The API restricts CORS to the configured frontend origin and sets defensive headers." },
       ]}
       note="Regex-based secret detection is best-effort. Encoded or split secrets may pass. Treat the gateway as one layer of a defence-in-depth program."

@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from agenttrust.core.config import get_settings
-from agenttrust.core.constants import PLAN_DEFINITIONS, ROLE_PERMISSIONS
+from agenttrust.core.constants import ROLE_PERMISSIONS
 from agenttrust.core.crypto import new_id, sha256_hex
 from agenttrust.core.db import get_db
 from agenttrust.core.mailer import send_email
@@ -23,8 +23,6 @@ from agenttrust.core.models import (
     Organization,
     OrganizationMember,
     Project,
-    Subscription,
-    SubscriptionPlan,
     User,
 )
 
@@ -123,18 +121,6 @@ def create_organization(
             )
         )
 
-    plan = db.scalar(select(SubscriptionPlan).where(SubscriptionPlan.slug == "developer"))
-    if plan is None:
-        plan = SubscriptionPlan(
-            slug="developer",
-            name="Developer",
-            price_monthly_cents=0,
-            features=PLAN_DEFINITIONS[0]["features"],
-            limits=PLAN_DEFINITIONS[0]["limits"],
-        )
-        db.add(plan)
-        db.flush()
-    db.add(Subscription(org_id=org.id, plan_id=plan.id, status="ACTIVE"))
     db.commit()
     return {"organization": org_dict(org, role="OWNER"), "default_project": project_dict(project)}
 

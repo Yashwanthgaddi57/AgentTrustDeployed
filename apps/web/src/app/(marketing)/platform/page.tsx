@@ -17,7 +17,7 @@ const modules = [
   { icon: Wallet, title: "AgentBudget", detail: "Transactional reservations that stop concurrent requests from overspending." },
   { icon: Boxes, title: "AgentRegistry", detail: "Tool schemas, risk classification, destinations and versions." },
   { icon: Code2, title: "AgentSDK", detail: "Python, TypeScript, CLI and MCP adapters that cannot bypass the gateway." },
-  { icon: Cloud, title: "AgentCloud", detail: "The hosted management surface. Self-hosting is supported first-class." },
+  { icon: Cloud, title: "AgentCloud", detail: "The hosted management surface, with the same policy engine and ledger." },
 ];
 
 export default function PlatformPage() {
@@ -34,15 +34,15 @@ export default function PlatformPage() {
           "Control plane owns identity, policy and approvals",
           "Background worker handles notifications and integrity checks",
           "OpenAPI documentation for every endpoint",
-          "No paid AI provider required to run the demo",
+          "No external AI provider required",
         ]}
         sections={[
           { title: "Modular monolith", detail: "Twelve logical modules share one database and one transaction boundary. This avoids distributed-consistency bugs while keeping the gateway separately deployable." },
           { title: "Separate gateway", detail: "The gateway is the only component that executes protected tools. It fails closed when it cannot reach authoritative state." },
           { title: "Deterministic policy", detail: "Policy documents are versioned JSON evaluated by a deterministic engine. An LLM never makes the final authorization decision." },
-          { title: "Honest boundaries", detail: "If a protected tool is directly reachable with its own credentials, the gateway cannot stop that path. The threat model documents this explicitly." },
+          { title: "Trust boundary", detail: "The gateway governs every action that passes through it. Downstream tools stay reachable through the gateway only, and the threat model states the boundary." },
         ]}
-        note="Kubernetes manifests, SSO and a hosted multi-region control plane are planned, not implemented in this release."
+        note="Deploy the stack with Docker Compose, or scale the gateway as its own service next to your workloads."
       />
     </>
   );

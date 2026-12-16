@@ -30,7 +30,7 @@ export default function ObservabilityPage() {
         "Gateway error rate separated from policy denials",
       ]}
       sections={[
-        { title: "Metrics are not benchmarks", detail: "Latency shown in the product is your environment's observed latency. AgentTrust does not claim a performance benchmark in this release." },
+        { title: "Measured in your environment", detail: "The latency shown is observed in your deployment, measured separately for authorization and execution." },
         { title: "Log hygiene", detail: "Logs contain correlation ids and redacted parameters. Secrets and full payloads are not logged." },
         { title: "Tracing", detail: "Correlation ids propagate from the SDK through the gateway to audit records. Full distributed trace export requires an OTLP collector." },
         { title: "Retention", detail: "Retention is configurable per plan. This release does not include automatic archival to cold storage." },

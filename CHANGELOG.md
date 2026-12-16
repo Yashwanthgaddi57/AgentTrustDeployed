@@ -38,7 +38,6 @@ First working release. Everything listed was implemented and, where noted, exerc
 - Multi-tenant control plane: organizations, projects, environments, members, invitations and RBAC.
 - Agent testing suites executed against the real evaluator with per-case results.
 - Analytics computed from persisted records, with authorization and execution latency reported separately.
-- Sandbox billing plans and plan changes (no payment processing).
 - Admin endpoints for super administrators.
 - Background worker for reservation cleanup, expiry notifications and audit-chain verification.
 
@@ -53,7 +52,7 @@ First working release. Everything listed was implemented and, where noted, exerc
 
 ### Web
 
-- Next.js marketing site with home, platform, agent security, identity, policy engine, AI gateway, testing, observability, SDK, integrations, docs, pricing, open source, security, about, contact, blog, changelog, status, privacy and terms pages.
+- Next.js marketing site with home, platform, agent security, identity, policy engine, AI gateway, testing, observability, SDK, integrations, docs, open source, security, about, contact, blog, changelog, status, privacy and terms pages.
 - Public playground that calls the real deterministic evaluator.
 - Dashboard with overview, agents, tools, policies, approvals, audit, playground, budgets, testing, incidents, settings and admin.
 - Light/dark themes, collapsible sidebar, command palette, workspace switcher, notifications.

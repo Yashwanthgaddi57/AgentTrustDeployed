@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import sys
 from logging.config import fileConfig
 from pathlib import Path
@@ -21,7 +20,8 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-database_url = os.getenv("DATABASE_URL", get_settings().database_url)
+# get_settings() reads DATABASE_URL and normalises host-provided schemes (e.g. Render's postgres://).
+database_url = get_settings().database_url
 config.set_main_option("sqlalchemy.url", database_url)
 
 

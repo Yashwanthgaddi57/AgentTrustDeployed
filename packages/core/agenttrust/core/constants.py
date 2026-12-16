@@ -47,7 +47,7 @@ ROLE_RANK: dict[str, int] = {
 
 PERMISSIONS: dict[str, str] = {
     "org:read": "View organization",
-    "org:manage": "Manage organization settings and billing",
+    "org:manage": "Manage organization settings and members",
     "member:read": "View members",
     "member:manage": "Invite and remove members",
     "project:read": "View projects",
@@ -144,70 +144,3 @@ class EnvironmentName(StrEnum):
     DEVELOPMENT = "development"
     STAGING = "staging"
     PRODUCTION = "production"
-
-
-PLAN_DEFINITIONS: list[dict] = [
-    {
-        "slug": "developer",
-        "name": "Developer",
-        "price_monthly_cents": 0,
-        "currency": "USD",
-        "tagline": "Local gateway, core policy engine, community support.",
-        "features": [
-            "Self-hosted gateway and control plane",
-            "Deterministic policy engine",
-            "3 agents, 10 tools",
-            "7-day local audit retention",
-            "Python and TypeScript SDKs",
-            "Community support",
-        ],
-        "limits": {"agents": 3, "tools": 10, "members": 1, "requests_per_month": 10000, "audit_retention_days": 7},
-    },
-    {
-        "slug": "pro",
-        "name": "Pro",
-        "price_monthly_cents": 2900,
-        "currency": "USD",
-        "tagline": "Hosted control plane, approvals and extended retention.",
-        "features": [
-            "Hosted control plane",
-            "25 agents, 100 tools",
-            "Human approval workflows",
-            "90-day audit retention",
-            "Usage analytics",
-            "Email support",
-        ],
-        "limits": {"agents": 25, "tools": 100, "members": 3, "requests_per_month": 500000, "audit_retention_days": 90},
-    },
-    {
-        "slug": "team",
-        "name": "Team",
-        "price_monthly_cents": 14900,
-        "currency": "USD",
-        "tagline": "Shared projects, advanced permissions and alerts.",
-        "features": [
-            "Everything in Pro",
-            "Unlimited agents and tools",
-            "Advanced RBAC and separation of duties",
-            "CI integration",
-            "Security alerts and incident management",
-            "Priority support",
-        ],
-        "limits": {"agents": -1, "tools": -1, "members": 25, "requests_per_month": 5000000, "audit_retention_days": 365},
-    },
-    {
-        "slug": "enterprise",
-        "name": "Enterprise",
-        "price_monthly_cents": None,
-        "currency": "USD",
-        "tagline": "SSO, private deployment and custom governance.",
-        "features": [
-            "Everything in Team",
-            "SSO / SAML (planned)",
-            "Private deployment",
-            "Custom retention and data residency",
-            "Dedicated support",
-        ],
-        "limits": {"agents": -1, "tools": -1, "members": -1, "requests_per_month": -1, "audit_retention_days": -1},
-    },
-]

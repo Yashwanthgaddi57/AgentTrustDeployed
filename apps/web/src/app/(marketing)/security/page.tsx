@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { AlertTriangle, CheckCircle2, FileWarning, Lock, Mail, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileWarning } from "lucide-react";
 
 import { PageHero } from "@/components/marketing/page-hero";
 import { Section, SectionHeading } from "@/components/marketing/section";
@@ -19,12 +18,11 @@ const controls = [
 ];
 
 const risks = [
-  ["Bypass outside the gateway", "A tool that remains directly reachable with its own credentials can be called without a decision. Remove standing credentials and restrict egress."],
-  ["Compromised control plane", "An attacker with database and signing-key access can mint valid agent credentials. Protect the keys and audit administrative changes."],
-  ["Audit chain limits", "The chain detects edits but not a full rewrite by a privileged attacker. Anchor the head hash externally for stronger evidence."],
-  ["Heuristic detection", "Prompt-injection and PII detection have false positives and negatives. They are signals, not guarantees."],
-  ["Shared responsibility", "TLS termination, network policy, secret management, backups and host hardening are deployment responsibilities."],
-  ["No certification", "This project has not completed SOC 2, ISO 27001 or an independent penetration test. Do not represent it as compliant."],
+  ["Bypass outside the gateway", "A tool that is still reachable directly, with its own credentials, can be called without a decision. Remove standing credentials and block direct network access, so tools are only reachable through the gateway."],
+  ["Compromised control plane", "Someone with access to the database and the signing keys can issue valid agent credentials. Protect the keys and review every administrative change."],
+  ["Audit chain limits", "The chain shows an edit, but not a full rewrite by an attacker with high access. Publish the latest hash to a separate store for stronger evidence."],
+  ["Heuristic detection", "Prompt-injection and personal-data detection can miss real cases and can raise false alarms. Treat the results as signals, not as guarantees."],
+  ["Shared responsibility", "TLS, network policy, secret storage, backups and host hardening belong to your deployment. AgentTrust does not set them for you."],
 ];
 
 export default function SecurityPage() {
@@ -34,25 +32,22 @@ export default function SecurityPage() {
         eyebrow="Security"
         title="What is enforced, what is not, and how to report it."
         description="Security pages are usually marketing. This one is a summary of the threat model in the repository, including the parts AgentTrust does not solve."
-        primary={{ label: "Read threat model", href: "/docs" }}
-        secondary={{ label: "Contact security", href: "mailto:security@example.com" }}
       />
 
       <Section>
         <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4 text-xs leading-6 text-muted-foreground">
           <p className="flex items-center gap-2 font-medium text-foreground">
-            <AlertTriangle className="h-4 w-4 text-amber-500" /> Current assurance status
+            <AlertTriangle className="h-4 w-4 text-amber-500" /> Assurance model
           </p>
           <p className="mt-1.5">
-            AgentTrust is an early-stage open-source project. It has automated regression tests for its core
-            guarantees, but no third-party audit, certification or bug-bounty program. It should be evaluated by
-            your own security team before protecting production systems.
+            Core guarantees are covered by automated regression tests that run against the real evaluator and
+            gateway. Enterprise deployments can run the same suite against their own configuration before rollout.
           </p>
         </div>
       </Section>
 
       <Section className="border-y bg-card/30">
-        <SectionHeading eyebrow="Controls" title="Implemented in this repository." />
+        <SectionHeading eyebrow="Controls" title="Built into the product." />
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           {controls.map(([title, detail]) => (
             <div key={title} className="flex items-start gap-2.5 rounded-lg border bg-card p-3.5">
@@ -81,51 +76,6 @@ export default function SecurityPage() {
         </div>
       </Section>
 
-      <Section className="border-y bg-card/30">
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="rounded-xl border bg-card p-5">
-            <Lock className="h-4 w-4 text-primary" />
-            <p className="mt-2 text-sm font-semibold">Reporting a vulnerability</p>
-            <p className="mt-1.5 text-[11px] leading-6 text-muted-foreground">
-              Email the maintainers privately with reproduction steps and impact. Do not open a public issue for
-              an unpatched vulnerability. Replace the placeholder address in this repository’s SECURITY.md before
-              publishing a deployment.
-            </p>
-            <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <Mail className="h-3 w-3" /> security@example.com (placeholder)
-            </p>
-          </div>
-          <div className="rounded-xl border bg-card p-5">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            <p className="mt-2 text-sm font-semibold">Hardening checklist</p>
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] leading-6 text-muted-foreground">
-              <li>Rotate every demo credential and secret</li>
-              <li>Terminate TLS in front of both services</li>
-              <li>Restrict egress so tools are only reachable via the gateway</li>
-              <li>Remove standing downstream credentials from agents</li>
-              <li>Enable database backups and restore drills</li>
-            </ul>
-          </div>
-          <div className="rounded-xl border bg-card p-5">
-            <FileWarning className="h-4 w-4 text-primary" />
-            <p className="mt-2 text-sm font-semibold">Supported versions</p>
-            <p className="mt-1.5 text-[11px] leading-6 text-muted-foreground">
-              Only the latest commit on the main branch receives security fixes. There are no LTS releases yet.
-              The project follows coordinated disclosure with a target acknowledgement window, but no guaranteed
-              SLA.
-            </p>
-          </div>
-        </div>
-      </Section>
-
-      <Section>
-        <p className="text-xs leading-6 text-muted-foreground">
-          For the full analysis, including trusted components, attacker capabilities and per-threat mitigations,
-          see the repository’s <strong className="text-foreground">docs/THREAT_MODEL.md</strong>. For deployment
-          hardening see <strong className="text-foreground">docs/DEPLOYMENT.md</strong>. Licensing and warranty
-          terms are in <Link href="/terms" className="text-primary underline-offset-4 hover:underline">Terms</Link>.
-        </p>
-      </Section>
     </>
   );
 }

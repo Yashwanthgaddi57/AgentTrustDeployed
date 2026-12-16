@@ -13,7 +13,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contact"
         title="Talk to the people who built the boundary."
-        description="Deployment questions, integration help, security reports and commercial enquiries all go to the same place. This is a small open-source project; expect a human reply, not an SLA."
+        description="Deployment questions, integration help, security reports and commercial enquiries all reach the engineering team. Expect a direct reply from a person who works on the product."
       />
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">

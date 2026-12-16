@@ -4,26 +4,28 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    --background: 0 0% 100%;
+    --foreground: 222 47% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 222 47% 13%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 222 47% 13%;
     --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary-foreground: 222 47% 13%;
     --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted-foreground: 215 16% 40%;
     --accent: 210 40% 94%;
-    --accent-foreground: 222 47% 11%;
+    --accent-foreground: 222 47% 13%;
     --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 88%;
+    --input: 214 32% 88%;
     --ring: 221 83% 53%;
     --radius: 0.6rem;
+    --brass: 221 83% 53%;
+    --forest: 152 42% 46%;
   }
 
   .dark {
@@ -46,6 +48,70 @@
     --border: 217 33% 17%;
     --input: 217 33% 17%;
     --ring: 217 91% 60%;
+    --brass: 217 91% 60%;
+    --forest: 152 42% 46%;
+  }
+
+  /*
+   * Marketing theme: clean white theme with subtle blue accents.
+   * White background, crisp borders, modern SaaS look.
+   */
+  .marketing {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 13%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 13%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 40%;
+    --accent: 210 40% 94%;
+    --accent-foreground: 222 47% 13%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 88%;
+    --input: 214 32% 88%;
+    --ring: 221 83% 53%;
+    --brass: 221 83% 53%;
+    --forest: 152 42% 46%;
+    --radius: 0.375rem;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+
+  .dark .marketing {
+    --background: 222 47% 5%;
+    --foreground: 210 40% 96%;
+    --card: 222 40% 8%;
+    --card-foreground: 210 40% 96%;
+    --popover: 222 40% 8%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 6%;
+    --secondary: 217 33% 14%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 33% 14%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 16%;
+    --accent-foreground: 210 40% 96%;
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 217 91% 60%;
+    --brass: 217 91% 60%;
+    --forest: 152 42% 46%;
+  }
+
+  .marketing h1,
+  .marketing h2 {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.018em;
   }
 
   * {
@@ -97,6 +163,41 @@
   .prose-docs code {
     @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.8em] text-foreground;
   }
+
+  .inspection-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .gate-rule {
+    background-image: linear-gradient(
+      to bottom,
+      hsl(var(--brass) / 0.7) 0,
+      hsl(var(--brass) / 0.7) 44%,
+      transparent 44%,
+      transparent 100%
+    );
+    background-size: 1px 10px;
+    background-repeat: repeat-y;
+  }
+
+  .ledger-rule {
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  .stamp {
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    padding: 0.15rem 0.5rem 0.1rem;
+    font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transform: rotate(-3deg);
+    opacity: 0.9;
+  }
 }
 
 @layer utilities {
@@ -106,5 +207,18 @@
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
     @apply rounded-full bg-border;
+  }
+
+  .display {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.018em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stamp-in,
+  .animate-scan {
+    animation: none !important;
   }
 }

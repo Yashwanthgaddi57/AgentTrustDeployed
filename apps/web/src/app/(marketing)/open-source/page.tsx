@@ -17,7 +17,6 @@ export default function OpenSourcePage() {
         title="Inspect the enforcement path. Then run it."
         description="AgentTrust is Apache-2.0 licensed. The gateway, policy engine, SDKs, CLI and MCP server are in one repository so the security claims can be checked against the code."
         primary={{ label: "Read the license", href: "https://www.apache.org/licenses/LICENSE-2.0" }}
-        secondary={{ label: "Documentation", href: "/docs" }}
       />
       <Section>
         <div className="grid gap-4 md:grid-cols-2">

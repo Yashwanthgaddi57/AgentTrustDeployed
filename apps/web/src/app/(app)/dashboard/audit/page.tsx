@@ -75,6 +75,7 @@ export default function AuditPage() {
     }
   }
 
+  const auditEvents = events.data?.events ?? [];
   const totalPages = Math.max(1, Math.ceil((events.data?.total ?? 0) / 50));
 
   return (
@@ -150,7 +151,7 @@ export default function AuditPage() {
           <div className="p-4">
             <ErrorState message={events.error instanceof Error ? events.error.message : "Unknown error"} onRetry={() => void events.refetch()} />
           </div>
-        ) : (events.data?.events.length ?? 0) === 0 ? (
+        ) : auditEvents.length === 0 ? (
           <EmptyState
             className="border-0"
             icon={<ScrollText className="h-7 w-7" />}
@@ -171,7 +172,7 @@ export default function AuditPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {events.data?.events.map((event) => (
+              {auditEvents.map((event) => (
                 <TableRow key={event.id} className="cursor-pointer" onClick={() => setSelected(event)}>
                   <TableCell className="font-mono text-[10px] text-muted-foreground">{event.sequence}</TableCell>
                   <TableCell className="whitespace-nowrap text-[10px] text-muted-foreground">{formatDate(event.created_at)}</TableCell>

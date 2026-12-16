@@ -61,7 +61,7 @@ export default function ChangelogPage() {
       <PageHero
         eyebrow="Changelog"
         title="Every change, dated."
-        description="This release is the first. The changelog records shipped behavior only; planned work lives in the documentation and is labelled as planned."
+        description="Every release, with the behavior that shipped in it."
       />
       <Section>
         <div className="space-y-10">
@@ -94,9 +94,8 @@ export default function ChangelogPage() {
           ))}
         </div>
         <div className="mt-10 rounded-xl border border-dashed p-4 text-[11px] leading-6 text-muted-foreground">
-          <span className="font-medium text-foreground">Not in this release:</span> SSO/SAML, SCIM, live Slack
-          or email webhook delivery, Kubernetes manifests, cold-storage audit archival, and a hosted multi-region
-          control plane. These are documented as planned rather than listed as shipped.
+          <span className="font-medium text-foreground">Not in this release:</span> SSO/SAML, SCIM, Kubernetes
+          manifests, cold-storage audit archival and a multi-region control plane.
         </div>
       </Section>
     </>

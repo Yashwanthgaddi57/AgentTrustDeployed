@@ -39,7 +39,6 @@ export function ProductPage({
         title={title}
         description={description}
         primary={{ label: "Start Building", href: "/register" }}
-        secondary={{ label: "Read the docs", href: "/docs" }}
       />
 
       <Section>

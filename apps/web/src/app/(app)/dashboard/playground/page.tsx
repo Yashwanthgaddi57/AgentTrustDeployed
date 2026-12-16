@@ -55,16 +55,19 @@ export default function PlaygroundPage() {
     enabled: Boolean(orgId),
   });
 
-  useEffect(() => {
-    if (scenario.data?.agents.length && !agentId) setAgentId(scenario.data.agents[0].id);
-  }, [scenario.data, agentId]);
+  const agents = scenario.data?.agents ?? [];
+  const tools = scenario.data?.tools ?? [];
 
-  const selectedAgent = scenario.data?.agents.find((agent) => agent.id === agentId);
+  useEffect(() => {
+    if (agents.length && !agentId) setAgentId(agents[0].id);
+  }, [agents, agentId]);
+
+  const selectedAgent = agents.find((agent) => agent.id === agentId);
   const toolsForAgent = useMemo(() => {
-    if (!scenario.data) return [];
-    if (!selectedAgent) return scenario.data.tools;
-    return scenario.data.tools.filter((item) => selectedAgent.allowed_tools.includes(item.name));
-  }, [scenario.data, selectedAgent]);
+    if (!selectedAgent) return tools;
+    const allowed = selectedAgent.allowed_tools ?? [];
+    return tools.filter((item) => allowed.includes(item.name));
+  }, [tools, selectedAgent]);
 
   useEffect(() => {
     if (toolsForAgent.length && !toolsForAgent.some((item) => item.name === tool)) {
@@ -136,7 +139,7 @@ export default function PlaygroundPage() {
             <div className="space-y-1.5">
               <Label htmlFor="pg-agent">Agent</Label>
               <select id="pg-agent" value={agentId} onChange={(event) => setAgentId(event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2 text-xs">
-                {(scenario.data?.agents ?? []).map((agent) => (
+                {agents.map((agent) => (
                   <option key={agent.id} value={agent.id}>{agent.name} · {agent.environment}</option>
                 ))}
               </select>

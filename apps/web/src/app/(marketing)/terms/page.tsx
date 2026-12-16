@@ -4,7 +4,6 @@ import { PageHero } from "@/components/marketing/page-hero";
 import { Section } from "@/components/marketing/section";
 
 export const metadata: Metadata = { title: "Terms of Service" };
-
 export default function TermsPage() {
   return (
     <>
@@ -27,8 +26,7 @@ export default function TermsPage() {
             <h2 className="text-sm font-semibold text-foreground">1. The service</h2>
             <p className="mt-2">
               AgentTrust provides agent identity, authorization decisions, approvals, budgets, audit records and
-              related tooling. Features labelled “planned” are not provided. Availability targets are not offered
-              unless a separate written agreement says so.
+              related tooling. Availability targets apply only under a separate written agreement.
             </p>
           </div>
           <div>
@@ -60,7 +58,7 @@ export default function TermsPage() {
             <p className="mt-2">
               The service is provided “as is” and “as available,” without warranties of merchantability, fitness
               for a particular purpose or non-infringement. AgentTrust reduces risk; it does not eliminate it and
-              is not a guarantee against security incidents. Nothing here constitutes a certification.
+              is not a guarantee against security incidents.
             </p>
           </div>
           <div>
@@ -86,7 +84,7 @@ export default function TermsPage() {
               acceptance. Governing law and dispute resolution are intentionally blank in this template.
             </p>
           </div>
-          <p className="border-t pt-4 text-[11px]">
+          <p className="border-t pt-4 text-[11px]\">
             Last updated 2026-12-04. Not reviewed by counsel. Do not publish as a binding agreement without legal review.
           </p>
         </div>

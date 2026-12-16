@@ -51,11 +51,11 @@ export default function PolicyEnginePage() {
         "Validation endpoint catches malformed rules before publishing",
         "Clone, publish, roll back and compare policies",
         "Policy simulation is isolated from real requests",
-        "No LLM is consulted for the final decision",
+        "Every decision is reproducible from the policy version and request context",
       ]}
       code={{ code: policy, filename: "finance-policy.json", language: "json" }}
       sections={[
-        { title: "Why not OPA or Cedar?", detail: "This release ships a built-in evaluator to avoid an external dependency in the hot path. The document format is stable; an OPA adapter is a planned integration." },
+        { title: "Built-in evaluator", detail: "The evaluator runs in-process, so the decision path needs no network hop. The document format is stable and portable to an external engine." },
         { title: "Conflict semantics", detail: "Deny always wins. Among rules with the same effect, the highest priority determines the reported reason, with rule id as a deterministic tiebreaker." },
         { title: "Time and budget context", detail: "Policies can reference the hour of day, weekday and the request's monetary amount. Budget limits are additionally enforced transactionally." },
         { title: "Simulation is not execution", detail: "Simulating a policy never executes a tool, creates budget reservations or consumes approvals." },

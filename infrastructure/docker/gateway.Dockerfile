@@ -18,4 +18,4 @@ EXPOSE 8080
 RUN useradd --create-home --uid 10001 agenttrust
 USER agenttrust
 
-CMD ["uvicorn", "agenttrust_gateway.main:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["sh", "-c", "exec uvicorn agenttrust_gateway.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

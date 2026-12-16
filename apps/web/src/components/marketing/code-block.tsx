@@ -29,17 +29,16 @@ export function CodeBlock({
   }
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border bg-[#0a0f1a] text-slate-200", className)}>
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
+    <div className={cn("overflow-hidden rounded-sm border border-border bg-white text-slate-800", className)}>
+      <div className="flex items-center justify-between border-b border-border bg-slate-50 px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-          <span className="ml-2 font-mono text-[11px] text-slate-400">{filename ?? language}</span>
+          <span className="h-2 w-2 rounded-full bg-primary/60" />
+          <span className="h-2 w-2 rounded-full bg-slate-300" />
+          <span className="ml-2 font-mono text-[11px] text-slate-500">{filename ?? language}</span>
         </div>
         <button
           onClick={copy}
-          className="flex items-center gap-1 rounded px-1.5 py-1 text-[11px] text-slate-400 transition-colors hover:text-slate-100"
+          className="flex items-center gap-1 rounded-sm px-1.5 py-1 text-[11px] text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
           aria-label="Copy code"
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}

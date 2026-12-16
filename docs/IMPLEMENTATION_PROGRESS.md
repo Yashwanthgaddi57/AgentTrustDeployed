@@ -12,7 +12,7 @@ Last updated: 2026-12-04. This file separates what is verified from what is mere
 | Tenant isolation, policy simulation, approvals, budgets, audit chain, revocation | `tests/integration/test_control_plane.py` (against the real FastAPI app on SQLite) |
 | Live enforcement: deny never executes, approval replay, modified request, revocation, isolation | `scripts/e2e_proof.py` — **27/27 passed** against running services |
 | Web typecheck and production build | `npm run typecheck`, `npm run build` — 42 routes built |
-| Web pages return 200 | `/`, `/platform`, `/pricing`, `/docs`, `/login`, `/register`, `/status`, `/security`, blog post, `/dashboard` |
+| Web pages return 200 | `/`, `/platform`, `/docs`, `/login`, `/register`, `/status`, `/security`, blog post, `/dashboard` |
 | Dashboard API integration | demo session returned 200 for overview, timeseries, agents, tools, policies, approvals, audit, budgets, test suites, incidents |
 | Python SDK | 6 pytest tests |
 | TypeScript SDK | 3 node tests |
@@ -37,8 +37,7 @@ Last updated: 2026-12-04. This file separates what is verified from what is mere
 | Area | What is missing |
 | --- | --- |
 | Notifications | In-app only; email and Slack webhook delivery are stubs |
-| Billing | Sandbox plan changes only; no payment provider, invoices or tax |
-| Audit retention | Configured per plan; no archival or deletion job |
+| Audit retention | Configured per organization; no archival or deletion job |
 | SSO / MFA | OAuth start returns a clear "not configured" error; no SAML/SCIM |
 | Audit anchoring | Chain verification only; no external WORM checkpoint |
 | Tenant isolation | Application-enforced; no PostgreSQL row-level security |

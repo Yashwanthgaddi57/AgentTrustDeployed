@@ -41,6 +41,8 @@ data/
 *.rdb
 *.log
 logs/
+logs-*.txt
+.uicheck/
 
 # Local temp / tool downloads
 .tmp/

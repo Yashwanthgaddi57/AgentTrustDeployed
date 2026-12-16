@@ -57,7 +57,7 @@ Gateway /api/v1/gateway/execute
 - `budgets`, `budget_reservations`, `usage_records`
 - `audit_events`, `security_incidents`, `security_alerts`, `notifications`
 - `test_suites`, `test_cases`, `test_runs`, `test_results`
-- `plans`, `subscriptions`, `billing_events`, `background_jobs`, `platform_settings`
+- `background_jobs`, `platform_settings`
 
 Every tenant-scoped row carries `org_id`. API queries filter by the authenticated membership; cross-tenant ids return 404 rather than leaking existence.
 
@@ -132,6 +132,5 @@ Next.js App Router with a marketing route group and an authenticated app route g
 
 - No database row-level security; isolation is enforced in application queries.
 - No outbox/event bus; notifications are written in the same transaction as the decision.
-- Billing is sandbox only; no payment provider is integrated.
 - Webhook delivery, SSO and Kubernetes manifests are not implemented.
 - The worker is a single polling loop with no leader election. Running multiple replicas is safe for its idempotent jobs but not currently coordinated.

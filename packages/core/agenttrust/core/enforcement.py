@@ -42,7 +42,6 @@ from agenttrust.core.models import (
     Tool,
 )
 from agenttrust.core.policy_engine import PolicyEvaluation, evaluate_policy
-from agenttrust.core.servicenow import send_approval_to_servicenow
 from agenttrust.core.policy_resolver import load_effective_policy
 from agenttrust.core.redis_client import try_get_redis
 from agenttrust.core.tokens import verify_agent_token
@@ -144,10 +143,16 @@ def authenticate_agent(session: Session, token: str) -> tuple[Agent, dict]:
 
 
 def resolve_tool(session: Session, agent: Agent, tool_name: str) -> Tool:
-    matches = session.scalars(
-        select(Tool).where(Tool.org_id == agent.org_id, Tool.name == tool_name)
-    ).all()
-    tool = next((t for t in matches if t.project_id == agent.project_id), matches[0] if matches else None)
+    # Tools are scoped to a project. Never fall back to a tool from another
+    # project, even inside the same organization: that would let an agent reach
+    # a resource that was never shared with its project.
+    tool = session.scalar(
+        select(Tool).where(
+            Tool.org_id == agent.org_id,
+            Tool.project_id == agent.project_id,
+            Tool.name == tool_name,
+        )
+    )
     if tool is None:
         raise PermissionDenied(
             "Tool is not registered in this project.", details={"reason": "tool_not_found"}
@@ -708,26 +713,7 @@ def _create_approval_request(
     )
     session.add(approval)
     session.flush()
-    
-    # Send approval request to ServiceNow if configured
-    try:
-        send_approval_to_servicenow(
-            approval_id=approval.id,
-            agent_name=agent.name,
-            tool_name=tool.name,
-            action=action,
-            reason=reason,
-            parameters=redact_params(arguments),
-            risk_level=tool.risk_classification or "MEDIUM",
-            org_id=agent.org_id,
-        )
-    except Exception as exc:
-        # Log but don't fail the approval creation
-        import logging
-        logging.getLogger(__name__).warning(
-            f"Failed to send approval to ServiceNow: {exc}"
-        )
-    
+
     return approval
 
 

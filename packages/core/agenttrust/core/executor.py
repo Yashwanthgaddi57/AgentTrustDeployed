@@ -255,6 +255,7 @@ async def execute_tool(
     credential: str | None = None,
     timeout_ms: int = 5000,
     allow_private: bool = False,
+    mcp_server: Any = None,
 ) -> ToolExecutionResult:
     start = asyncio.get_event_loop().time()
     if tool_type == "MOCK":
@@ -316,10 +317,92 @@ async def execute_tool(
                 error_code="DOWNSTREAM_UNREACHABLE", metadata={"error": str(exc)[:300]},
             )
 
+    if tool_type == "MCP":
+        return await _execute_mcp(
+            handler=handler or tool_name,
+            arguments=arguments,
+            mcp_server=mcp_server,
+            allow_private=allow_private,
+            start=start,
+        )
+
     return ToolExecutionResult(
         status="FAILED",
         simulated=False,
         result=None,
         error_code="UNSUPPORTED_TOOL_TYPE",
         metadata={"tool_type": tool_type},
+    )
+
+
+async def _execute_mcp(
+    *,
+    handler: str,
+    arguments: dict,
+    mcp_server: Any,
+    allow_private: bool,
+    start: float,
+) -> ToolExecutionResult:
+    """Call a tool on a registered downstream MCP server.
+
+    The endpoint comes from the integration registry, never from the agent. It
+    still passes the same private-address check as HTTP tools.
+    """
+    from agenttrust.core.mcp_client import MCPServerConfig, call_mcp_tool, HTTP_TRANSPORTS
+
+    if mcp_server is None:
+        return ToolExecutionResult(
+            status="FAILED",
+            simulated=False,
+            result=None,
+            error_code="MCP_SERVER_NOT_CONFIGURED",
+            metadata={"remote_tool": handler},
+        )
+    config = mcp_server if isinstance(mcp_server, MCPServerConfig) else MCPServerConfig(**dict(mcp_server))
+
+    try:
+        if config.transport.upper() in HTTP_TRANSPORTS:
+            await assert_destination_allowed(config.endpoint, [config.endpoint], allow_private=allow_private)
+        call = await asyncio.wait_for(
+            call_mcp_tool(config=config, tool_name=handler, arguments=arguments),
+            timeout=config.timeout_seconds + 5,
+        )
+    except PermissionDenied as exc:
+        return ToolExecutionResult(
+            status="FAILED",
+            simulated=False,
+            result=None,
+            error_code="MCP_DESTINATION_BLOCKED",
+            metadata={"remote_tool": handler, "error": str(exc)[:300]},
+        )
+    except TimeoutError:
+        duration = int((asyncio.get_event_loop().time() - start) * 1000)
+        return ToolExecutionResult(
+            status="FAILED",
+            simulated=False,
+            result=None,
+            duration_ms=duration,
+            error_code="MCP_TIMEOUT",
+            metadata={"remote_tool": handler},
+        )
+    except Exception as exc:  # transport/SDK errors
+        duration = int((asyncio.get_event_loop().time() - start) * 1000)
+        return ToolExecutionResult(
+            status="FAILED",
+            simulated=False,
+            result=None,
+            duration_ms=duration,
+            error_code="MCP_CALL_FAILED",
+            metadata={"remote_tool": handler, "error": f"{type(exc).__name__}: {str(exc)[:300]}"},
+        )
+
+    duration = int((asyncio.get_event_loop().time() - start) * 1000)
+    failed = call.get("is_error", False)
+    return ToolExecutionResult(
+        status="FAILED" if failed else "EXECUTED",
+        simulated=False,
+        result=call.get("result"),
+        duration_ms=duration,
+        error_code="MCP_TOOL_ERROR" if failed else "",
+        metadata={"transport": config.transport, "remote_tool": handler},
     )

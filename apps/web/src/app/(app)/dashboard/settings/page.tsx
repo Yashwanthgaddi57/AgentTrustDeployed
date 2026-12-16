@@ -7,7 +7,6 @@ import { Building2, ClipboardCopy, Power, ShieldAlert, Trash2, UserPlus, Users }
 
 import { ErrorState, TableSkeleton } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -19,7 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatCents, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import type { GatewayStatus, Organization, Project } from "@/lib/types";
 
 interface Member {
@@ -30,20 +29,6 @@ interface Member {
   joined_at: string;
   email: string | null;
   full_name: string | null;
-}
-
-interface Subscription {
-  status: string;
-  provider: string;
-  trial_until: string | null;
-  current_period_end: string | null;
-  plan: {
-    slug: string;
-    name: string;
-    price_monthly_cents: number;
-    features: string[];
-    limits: Record<string, number | null>;
-  } | null;
 }
 
 const roles = ["OWNER", "ADMIN", "DEVELOPER", "ANALYST", "APPROVER", "VIEWER"];
@@ -60,7 +45,6 @@ export default function SettingsPage() {
   const [projectOpen, setProjectOpen] = useState(false);
   const [projectName, setProjectName] = useState("");
   const [projectDescription, setProjectDescription] = useState("");
-  const [planSlug, setPlanSlug] = useState("");
 
   const org = useQuery({
     queryKey: ["current-org", orgId],
@@ -77,15 +61,6 @@ export default function SettingsPage() {
     queryFn: () => api<{ projects: Project[] }>("/api/v1/projects"),
     enabled: Boolean(orgId),
   });
-  const subscription = useQuery({
-    queryKey: ["subscription", orgId],
-    queryFn: () => api<Subscription>("/api/v1/subscriptions/current"),
-    enabled: Boolean(orgId),
-  });
-  const plans = useQuery({
-    queryKey: ["plans"],
-    queryFn: () => api<{ plans: { slug: string; name: string; price_monthly_cents: number }[] }>("/api/v1/subscriptions/plans"),
-  });
   const gateway = useQuery({
     queryKey: ["gateway-status", orgId],
     queryFn: () => api<GatewayStatus>("/api/v1/gateway/status"),
@@ -95,10 +70,6 @@ export default function SettingsPage() {
   useEffect(() => {
     if (org.data?.name) setOrgName(org.data.name);
   }, [org.data]);
-
-  useEffect(() => {
-    if (subscription.data?.plan?.slug) setPlanSlug(subscription.data.plan.slug);
-  }, [subscription.data]);
 
   const saveOrg = useMutation({
     mutationFn: () => api("/api/v1/organizations/current", { method: "PATCH", body: { name: orgName } }),
@@ -170,16 +141,6 @@ export default function SettingsPage() {
     onError: (error) => toast.error(error instanceof Error ? error.message : "Could not update the gateway"),
   });
 
-  const changePlan = useMutation({
-    mutationFn: () =>
-      api("/api/v1/subscriptions/change", { method: "POST", body: { plan_slug: planSlug } }),
-    onSuccess: () => {
-      toast.success("Plan changed", { description: "Sandbox billing only — no payment was processed." });
-      void queryClient.invalidateQueries({ queryKey: ["subscription"] });
-    },
-    onError: (error) => toast.error(error instanceof Error ? error.message : "Could not change plan"),
-  });
-
   return (
     <>
       <PageHeader
@@ -193,7 +154,6 @@ export default function SettingsPage() {
           <TabsTrigger value="members">Members</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
           <TabsTrigger value="gateway">Gateway</TabsTrigger>
-          <TabsTrigger value="billing">Billing</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general">
@@ -263,7 +223,7 @@ export default function SettingsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {members.data?.members.map((member) => (
+                    {(members.data?.members ?? []).map((member) => (
                       <TableRow key={member.id}>
                         <TableCell>
                           <p className="text-[11px] font-medium">{member.full_name || member.email}</p>
@@ -311,7 +271,7 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="divide-y">
-                {projects.data?.projects.map((project) => (
+                {(projects.data?.projects ?? []).map((project) => (
                   <div key={project.id} className="flex items-center justify-between px-4 py-3">
                     <div>
                       <p className="text-[11px] font-medium">{project.name}</p>
@@ -380,55 +340,6 @@ export default function SettingsPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="billing">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">Plan</CardTitle>
-              <CardDescription>Billing is sandboxed: changing a plan records an event and processes no payment.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {subscription.isLoading ? (
-                <TableSkeleton rows={2} />
-              ) : subscription.isError ? (
-                <ErrorState message={subscription.error instanceof Error ? subscription.error.message : "Could not load subscription"} />
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                      <p className="text-lg font-semibold">{subscription.data?.plan?.name ?? "No plan"}</p>
-                      <div className="text-[11px] text-muted-foreground">
-                        {subscription.data?.plan ? `${formatCents(subscription.data.plan.price_monthly_cents)} / month` : "—"} ·{" "}
-                        <Badge variant="secondary" className="text-[9px]">{subscription.data?.provider ?? "sandbox"}</Badge>
-                      </div>
-                    </div>
-                    <div className="flex items-end gap-2">
-                      <select value={planSlug} onChange={(event) => setPlanSlug(event.target.value)} className="h-8 rounded-md border border-input bg-background px-2 text-[11px]" aria-label="Plan">
-                        {(plans.data?.plans ?? []).map((plan) => (
-                          <option key={plan.slug} value={plan.slug}>{plan.name}</option>
-                        ))}
-                      </select>
-                      <Button size="sm" variant="outline" onClick={() => changePlan.mutate()} disabled={changePlan.isPending}>
-                        Change plan
-                      </Button>
-                    </div>
-                  </div>
-                  <Separator />
-                  <div className="grid gap-3 text-[11px] sm:grid-cols-2">
-                    {Object.entries(subscription.data?.plan?.limits ?? {}).map(([key, value]) => (
-                      <div key={key} className="flex items-center justify-between rounded-md border px-3 py-2">
-                        <span className="capitalize text-muted-foreground">{key.replace(/_/g, " ")}</span>
-                        <span className="font-mono">{value === null ? "unlimited" : value}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-[10px] text-muted-foreground">
-                    Enterprise plans require a custom agreement and cannot be selected here.
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
       </Tabs>
 
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>

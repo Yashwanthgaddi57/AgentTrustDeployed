@@ -40,6 +40,7 @@ from agenttrust.core.models import (
     AuthorizationDecision,
     AuthorizationRequest,
     ExecutionRecord,
+    MCPServer,
     Tool,
     UsageRecord,
 )
@@ -339,6 +340,7 @@ async def run_execute(
         credential=None,
         timeout_ms=tool.timeout_ms or SETTINGS.gateway_request_timeout_ms,
         allow_private=SETTINGS.gateway_allow_private_egress,
+        mcp_server=_mcp_config(session, tool),
     )
     execution_ms = int((time.perf_counter() - execution_started) * 1000)
 
@@ -447,6 +449,20 @@ def _tool_stub(session: Session, agent: Agent, tool_name: str) -> Tool:
     return resolve_tool(session, agent, tool_name)
 
 
+def _mcp_config(session: Session, tool: Tool):
+    """Return the downstream MCP connection for an MCP tool, if it is registered."""
+    if tool.tool_type != "MCP" or not tool.mcp_server_id:
+        return None
+    server = session.get(MCPServer, tool.mcp_server_id)
+    if server is None or server.org_id != tool.org_id:
+        return None
+    if server.project_id and server.project_id != tool.project_id:
+        return None
+    from agenttrust.core.mcp_client import server_to_config
+
+    return server_to_config(server)
+
+
 def _mark_decision(session: Session, request_id: str, status: ExecutionStatus) -> AuthorizationDecision | None:
     decision = session.scalar(
         select(AuthorizationDecision).where(AuthorizationDecision.request_id == request_id)
@@ -531,7 +547,11 @@ def discover_tools(session: Session, agent: Agent) -> list[dict[str, Any]]:
         ).all()
     }
     tools = session.scalars(
-        select(Tool).where(Tool.org_id == agent.org_id, Tool.status == "ACTIVE")
+        select(Tool).where(
+            Tool.org_id == agent.org_id,
+            Tool.project_id == agent.project_id,
+            Tool.status == "ACTIVE",
+        )
     ).all()
     discovered = []
     for tool in tools:

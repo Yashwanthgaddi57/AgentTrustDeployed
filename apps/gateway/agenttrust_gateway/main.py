@@ -49,8 +49,9 @@ app = FastAPI(
     version=__version__,
     description="Runtime authorization and enforcement for AI agent tool calls.",
     lifespan=lifespan,
-    docs_url="/docs",
-    openapi_url="/openapi.json",
+    docs_url=None if SETTINGS.is_production else "/docs",
+    openapi_url=None if SETTINGS.is_production else "/openapi.json",
+    redoc_url=None if SETTINGS.is_production else "/redoc",
 )
 
 app.add_middleware(
@@ -62,19 +63,84 @@ app.add_middleware(
 )
 
 
-@app.middleware("http")
-async def limit_body_size(request: Request, call_next):
-    content_length = request.headers.get("content-length")
-    if content_length and int(content_length) > SETTINGS.gateway_max_payload_bytes:
-        return JSONResponse(
+class LimitBodySizeMiddleware:
+    """Cap the request body and replay it to the app.
+
+    A pure ASGI middleware: the body is read once here, checked against the
+    limit, then replayed through a fresh receive callable. Using the ASGI
+    layer instead of ``@app.middleware("http")`` keeps the replayed body
+    visible to FastAPI, which is where the request model is parsed.
+    """
+
+    def __init__(self, app, max_bytes: int):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        for name, value in scope.get("headers", []):
+            if name == b"content-length":
+                try:
+                    declared = int(value)
+                except ValueError:
+                    await JSONResponse(
+                        status_code=400,
+                        content={"code": "INVALID_CONTENT_LENGTH", "message": "Invalid Content-Length header."},
+                    )(scope, receive, send)
+                    return
+                if declared > self.max_bytes:
+                    await self._too_large(scope, receive, send)
+                    return
+
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            if message["type"] != "http.request":
+                continue
+            body.extend(message.get("body", b""))
+            if len(body) > self.max_bytes:
+                await self._too_large(scope, receive, send)
+                return
+            if not message.get("more_body", False):
+                break
+
+        replayed = False
+
+        async def replay() -> dict:
+            nonlocal replayed
+            if replayed:
+                return {"type": "http.disconnect"}
+            replayed = True
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                headers.extend(
+                    [
+                        (b"x-content-type-options", b"nosniff"),
+                        (b"x-frame-options", b"DENY"),
+                        (b"referrer-policy", b"no-referrer"),
+                    ]
+                )
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, replay, send_with_headers)
+
+    async def _too_large(self, scope, receive, send):
+        await JSONResponse(
             status_code=413,
             content={"code": "PAYLOAD_TOO_LARGE", "message": "Request body exceeds the gateway limit."},
-        )
-    response = await call_next(request)
-    response.headers["x-content-type-options"] = "nosniff"
-    response.headers["x-frame-options"] = "DENY"
-    response.headers["referrer-policy"] = "no-referrer"
-    return response
+        )(scope, receive, send)
+
+
+app.add_middleware(LimitBodySizeMiddleware, max_bytes=SETTINGS.gateway_max_payload_bytes)
 
 
 @app.exception_handler(AgentTrustError)
