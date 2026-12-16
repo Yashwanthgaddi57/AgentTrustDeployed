@@ -42,7 +42,6 @@ export default function PlatformPage() {
           { title: "Deterministic policy", detail: "Policy documents are versioned JSON evaluated by a deterministic engine. An LLM never makes the final authorization decision." },
           { title: "Trust boundary", detail: "The gateway governs every action that passes through it. Downstream tools stay reachable through the gateway only, and the threat model states the boundary." },
         ]}
-        note="Deploy the stack with Docker Compose, or scale the gateway as its own service next to your workloads."
       />
     </>
   );

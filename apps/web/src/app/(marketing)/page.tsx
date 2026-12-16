@@ -5,7 +5,6 @@ import {
   BadgeCheck,
   Boxes,
   Building2,
-  Check,
   ClipboardCheck,
   Cloud,
   Code2,
@@ -156,17 +155,6 @@ export default function HomePage() {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
-              </div>
-              <div className="mt-9 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[10.5px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3 w-3 text-forest" /> Same answer every time
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3 w-3 text-forest" /> Works with your stack
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3 w-3 text-forest" /> One Docker command
-                </span>
               </div>
             </div>
 

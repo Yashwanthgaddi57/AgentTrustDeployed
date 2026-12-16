@@ -174,8 +174,7 @@ export function Sidebar({
       {!collapsed ? (
         <div className="border-t p-3">
           <div className="rounded-lg border bg-background/60 p-2.5">
-            <p className="font-mono text-[9.5px] uppercase tracking-widest text-muted-foreground">Enforcement</p>
-            <p className="mt-1 flex items-center gap-1.5 text-[11px]">
+            <p className="flex items-center gap-1.5 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               default-deny active
             </p>
