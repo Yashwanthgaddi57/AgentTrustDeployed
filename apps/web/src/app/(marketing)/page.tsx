@@ -134,7 +134,6 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b border-border">
         <div className="pointer-events-none absolute inset-0 inspection-grid opacity-35" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_72%_-20%,hsl(var(--brass)/0.18),transparent_62%)]" />
-        <div className="pointer-events-none absolute inset-y-0 left-[6%] hidden w-px gate-rule opacity-60 lg:block" />
 
         <div className="container relative py-16 sm:py-24">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
