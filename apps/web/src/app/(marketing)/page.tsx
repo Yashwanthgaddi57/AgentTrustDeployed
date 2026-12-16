@@ -140,11 +140,7 @@ export default function HomePage() {
         <div className="container relative py-16 sm:py-24">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                <span className="h-1.5 w-1.5 rounded-full bg-forest" />
-                Authorization for what agents do
-              </p>
-              <h1 className="mt-6 text-[2.4rem] leading-[1.05] sm:text-[3rem] lg:text-[3.15rem]">
+              <h1 className="text-[2.4rem] leading-[1.05] sm:text-[3rem] lg:text-[3.15rem]">
                 Your agents act.
                 <br />
                 You decide what may run.
