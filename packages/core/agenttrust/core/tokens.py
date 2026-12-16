@@ -41,6 +41,7 @@ def issue_access_token(
     org_id: str | None = None,
     role: str | None = None,
     is_super_admin: bool = False,
+    session_id: str | None = None,
     settings: Settings | None = None,
 ) -> str:
     settings = settings or get_settings()
@@ -59,6 +60,8 @@ def issue_access_token(
         "exp": now + settings.access_token_ttl_seconds,
         "jti": new_jti(),
     }
+    if session_id:
+        claims["sid"] = session_id
     return jwt.encode(claims, settings.app_secret_key, algorithm="HS256")
 
 

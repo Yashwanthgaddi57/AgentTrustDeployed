@@ -225,7 +225,7 @@ export function Topbar({
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => logout()} className="gap-2 text-xs text-red-500 focus:text-red-500">
+            <DropdownMenuItem onSelect={() => void logout()} className="gap-2 text-xs text-red-500 focus:text-red-500">
               <LogOut className="h-3.5 w-3.5" /> Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>

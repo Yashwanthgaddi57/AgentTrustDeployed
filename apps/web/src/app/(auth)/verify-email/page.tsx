@@ -1,62 +1,82 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { AlertCircle, Check, Loader2 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 
-export const dynamic = "error";
+import { verifyEmail } from "@/lib/api";
 
-export default function VerifyEmailPage() {
-  const [pending, setPending] = useState(false);
-  const { verifyEmail } = require("@/lib/api").verifyEmail;
-  const router = require("next/router");
-
-  const [token, setToken] = useState<string | null>(null);
+function VerifyEmailContent() {
+  const searchParams = useSearchParams();
+  const token = searchParams?.get("token") ?? "";
+  const started = useRef(false);
+  const [state, setState] = useState<"pending" | "success" | "error">("pending");
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setToken(params.get("token") ?? null);
-  }, []);
-
-  const handleResend = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    setPending(true);
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const t = urlParams.get("token");
-      if (!t) throw new Error("no token");
-      await verifyEmail(t);
-    } catch (err) {
-      setPending(false);
+    if (started.current) return;
+    started.current = true;
+    if (!token) {
+      setState("error");
+      setError("This verification link is missing its token.");
+      return;
     }
-  };
+    verifyEmail(token)
+      .then(() => setState("success"))
+      .catch((err) => {
+        setState("error");
+        setError(err instanceof Error ? err.message : "Verification failed.");
+      });
+  }, [token]);
 
   return (
     <div className="w-full max-w-md p-8">
-      {token ? (
-        <div>
-          <p className="text-center text-lg font-medium mb-6">
-            We've received your verification code. Checking…
-          </p>
-          <Loader2 className="mx-auto h-12 w-12 animate-spin" />
-          <p className="mt-4 text-sm text-muted-foreground">
-            If the check takes more than a moment,{" "}
-            <a
-              href="/login"
-              className="underline hover:text-primary"
-              onClick={handleResend}
-            >
-              Resend verification email
-            </a>
-          </p>
-        </div>
-      ) : (
-        <p className="text-center text-red-600">
-          Verification link expired.{" "}
-          <a href="/login" className="underline hover:text-primary">Sign in</a>
-          {" or "}{" "}
-          <a href="/register" className="underline hover:text-primary">Register</a>
-        </p>
-      )}
+      <div className="rounded-xl border bg-card p-6 text-center">
+        {state === "pending" ? (
+          <>
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+            <p className="mt-4 text-sm font-medium">Verifying your email address…</p>
+          </>
+        ) : null}
+        {state === "success" ? (
+          <>
+            <Check className="mx-auto h-8 w-8 text-emerald-500" />
+            <p className="mt-4 text-sm font-medium">Your email address is verified.</p>
+            <p className="mt-2 text-[12px] text-muted-foreground">
+              You can now continue to your workspace.
+            </p>
+            <Link href="/dashboard" className="mt-4 inline-block text-[12px] font-medium text-primary hover:underline">
+              Open dashboard
+            </Link>
+          </>
+        ) : null}
+        {state === "error" ? (
+          <>
+            <AlertCircle className="mx-auto h-8 w-8 text-red-500" />
+            <p className="mt-4 text-sm font-medium">Verification link is invalid, used or expired.</p>
+            {error ? <p className="mt-2 text-[12px] text-muted-foreground">{error}</p> : null}
+            <p className="mt-4 text-[12px] text-muted-foreground">
+              <Link href="/login" className="font-medium text-primary hover:underline">
+                Sign in
+              </Link>{" "}
+              or{" "}
+              <Link href="/register" className="font-medium text-primary hover:underline">
+                create a new account
+              </Link>
+              .
+            </p>
+          </>
+        ) : null}
+      </div>
     </div>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={<div className="w-full max-w-md p-8" />}>
+      <VerifyEmailContent />
+    </Suspense>
   );
 }

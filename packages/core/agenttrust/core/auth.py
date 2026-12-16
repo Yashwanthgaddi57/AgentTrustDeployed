@@ -32,6 +32,8 @@ def password_problems(password: str) -> list[str]:
         problems.append("password must contain a lowercase letter")
     if not any(c.isdigit() for c in password):
         problems.append("password must contain a digit")
+    if not any(not c.isalnum() for c in password):
+        problems.append("password must contain a symbol")
     return problems
 
 

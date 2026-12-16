@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here. This project follows semantic versioning once it reaches a stable release; until then, minor versions may include breaking changes.
 
+## Unreleased — 2026-12-16 (branch `development/enterprise-upgrade`)
+
+### Phase 1 hardening
+
+- LangGraph/LangChain adapter now preserves MCP tool input schemas with a
+  Pydantic `args_schema`; added 8 regression tests.
+- Password recovery: real `/forgot-password` page, fixed `/reset-password` and
+  `/verify-email` pages, rate limits, single-use expiring tokens, session
+  revocation on reset/change, symbol requirement in password policy.
+- Contact page: removed placeholder email and mailto form; added persistent
+  `contact_messages` table + migration `a9c3e5f7b1d2`, validated public
+  endpoint, honeypot, rate limit and optional email notification.
+- Dashboard session security: same-origin Next.js BFF proxy with HttpOnly
+  SameSite=Lax cookies, CSRF double-submit protection, refresh rotation,
+  stripped tokens from browser responses, no session tokens in localStorage.
+- Account Security tab in Settings: change password, session list, revoke
+  session, sign out all devices.
+- Fixed audit export auth, invitation page form handling, role alias support
+  and Settings role dropdown (`ANALYST` removed).
+- Added required status, architecture, security, deployment, API, integration,
+  testing, limitations, environment and backup documentation.
+
 ## 0.1.0 — 2026-12-04
 
 First working release. Everything listed was implemented and, where noted, exercised by tests.

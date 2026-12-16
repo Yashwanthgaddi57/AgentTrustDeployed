@@ -17,10 +17,10 @@ The core property is simple: **a denied action never reaches the protected tool*
 This is a working **0.1.0** implementation, not a certified product.
 
 - Deterministic enforcement is implemented and exercised against a live gateway.
-- The repository contains **70 Python tests** (unit, integration and security) and a **27-check live end-to-end proof** (`scripts/e2e_proof.py`).
+- Latest local run: **78 root Python tests passed, 1 skipped**; Python SDK **14 passed**; TypeScript SDK **3 passed**; **14 Playwright smoke tests passed**.
 - The suite runs on SQLite by default and on PostgreSQL when `DATABASE_URL` points at a PostgreSQL database. CI uses PostgreSQL.
-- The Python SDK, TypeScript SDK, CLI and MCP server have their own tests.
-- Fourteen Playwright browser tests cover the homepage, demo login and every main dashboard page.
+- Phase 1 (2026-12-16) added the LangGraph schema fix, password recovery, the persistent contact form, HttpOnly cookie sessions with CSRF protection and session management. See `IMPLEMENTATION_STATUS.md`.
+- Many enterprise features (MFA/SSO, RLS, Shadow Mode, risk scoring, AI policy assistant, integration marketplace, billing, RCA demo) are **not implemented**. See `KNOWN_LIMITATIONS.md`.
 - AgentTrust has **not** been independently audited, penetration-tested or certified (no SOC 2 / ISO 27001).
 - No customers, funding, revenue, uptime or benchmark numbers are claimed anywhere in this repository.
 
@@ -62,7 +62,9 @@ The `seed` service creates a synthetic organization with five agents, seven simu
 
 ## Deploy on Render
 
-The repository includes a Render Blueprint (`render.yaml`). Create a new **Blueprint** in Render and point it at this repository. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#render-blueprint) for the secrets and post-deploy seed step.
+The repository includes a Render Blueprint (`render.yaml`) and deployment notes in `DEPLOYMENT.md`. The web service must set `BACKEND_URL` to the control-plane HTTPS URL for the new same-origin cookie proxy. Deploy only with owner permission and verify health, login, refresh, logout, contact and password reset on staging first.
+
+Project documents: `IMPLEMENTATION_STATUS.md`, `PRODUCTION_READINESS.md`, `ARCHITECTURE.md`, `SECURITY.md`, `DEPLOYMENT.md`, `API_REFERENCE.md`, `INTEGRATION_GUIDE.md`, `TEST_REPORT.md`, `CHANGELOG.md`, `KNOWN_LIMITATIONS.md`, `ENVIRONMENT_SETUP.md`, `BACKUP_AND_RESTORE.md`.
 
 ## Quick start (local)
 

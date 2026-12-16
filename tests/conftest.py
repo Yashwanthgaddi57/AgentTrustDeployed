@@ -36,6 +36,15 @@ os.environ.update(
 )
 
 
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    from agenttrust.core.rate_limiter import reset_rate_limits
+
+    reset_rate_limits()
+    yield
+    reset_rate_limits()
+
+
 @pytest.fixture(scope="session")
 def client():
     from fastapi.testclient import TestClient

@@ -25,7 +25,9 @@ class ExecutionStatus(StrEnum):
 class OrgRole(StrEnum):
     OWNER = "OWNER"
     ADMIN = "ADMIN"
+    ADMINISTRATOR = "ADMINISTRATOR"
     SECURITY_ENGINEER = "SECURITY_ENGINEER"
+    SECURITY_ADMIN = "SECURITY_ADMIN"
     DEVELOPER = "DEVELOPER"
     POLICY_MANAGER = "POLICY_MANAGER"
     APPROVER = "APPROVER"
@@ -40,7 +42,9 @@ ROLE_RANK: dict[str, int] = {
     "DEVELOPER": 40,
     "POLICY_MANAGER": 50,
     "SECURITY_ENGINEER": 60,
+    "SECURITY_ADMIN": 60,
     "ADMIN": 70,
+    "ADMINISTRATOR": 70,
     "OWNER": 80,
 }
 
@@ -84,6 +88,11 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
     "ADMIN": {"org:read", "org:manage", "member:read", "member:manage", "project:read", "project:manage", "agent:read", "agent:manage", "credential:issue", "credential:revoke", "tool:read", "tool:manage", "policy:read", "policy:manage", "approval:read", "approval:decide", "audit:read", "audit:export", "incident:read", "incident:manage", "budget:read", "budget:manage", "test:read", "test:run", "analytics:read"},
     "OWNER": set(PERMISSIONS.keys()) - {"admin:platform"},
 }
+
+# Product-facing aliases for the same permission sets.
+ROLE_PERMISSIONS["ADMINISTRATOR"] = set(ROLE_PERMISSIONS["ADMIN"])
+ROLE_PERMISSIONS["SECURITY_ADMIN"] = set(ROLE_PERMISSIONS["SECURITY_ENGINEER"])
+
 
 
 class AgentStatus(StrEnum):

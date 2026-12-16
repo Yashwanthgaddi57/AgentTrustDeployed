@@ -5,9 +5,7 @@ import { Loader2, Check, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSearchParams, useRouter } from "next/navigation";
-import { API_BASE } from "@/lib/api";
-
-export const dynamic = "error";
+import { acceptInvitation } from "@/lib/api";
 
 function AcceptInvitationContent() {
   const router = useRouter();
@@ -18,15 +16,14 @@ function AcceptInvitationContent() {
   const [success, setSuccess] = useState<boolean | null>(null);
   const [pending, setPending] = useState(false);
 
-  const { acceptInvitation } = require("@/lib/api");
-
   useEffect(() => {
     if (!token) {
       setError("Missing invitation token");
     }
   }, [token]);
 
-  const onSubmit = async () => {
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!token) return;
     setPending(true);
     try {

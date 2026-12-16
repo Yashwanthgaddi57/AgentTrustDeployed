@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Callable
 
 import jwt
@@ -13,7 +14,7 @@ from sqlalchemy.orm import Session
 from agenttrust.core.auth import has_permission
 from agenttrust.core.db import get_db
 from agenttrust.core.exceptions import AuthenticationError, NotFound, PermissionDenied
-from agenttrust.core.models import Organization, OrganizationMember, User
+from agenttrust.core.models import Organization, OrganizationMember, User, UserSession
 from agenttrust.core.tokens import verify_access_token
 
 
@@ -46,6 +47,19 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     user = db.get(User, claims["sub"])
     if user is None or not user.is_active:
         raise AuthenticationError("Account not found or disabled.")
+    session_id = claims.get("sid")
+    if session_id:
+        session_row = db.get(UserSession, session_id)
+        expires_at = session_row.expires_at if session_row else None
+        if expires_at is not None and expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=UTC)
+        if (
+            session_row is None
+            or session_row.user_id != user.id
+            or session_row.revoked_at is not None
+            or (expires_at is not None and expires_at < datetime.now(UTC))
+        ):
+            raise AuthenticationError("Session has been revoked or expired.")
     return user
 
 

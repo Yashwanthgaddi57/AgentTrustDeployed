@@ -18,6 +18,7 @@ from agenttrust.core.db import get_db
 from agenttrust.core.exceptions import AuthenticationError, Conflict, NotFound, ValidationError
 from agenttrust.core.mailer import email_configured, send_email
 from agenttrust.core.models import User, UserSession
+from agenttrust.core.rate_limiter import consume_rate_limit
 from agenttrust.core.tokens import (
     issue_access_token,
     issue_refresh_token,
@@ -62,6 +63,23 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(min_length=12, max_length=200)
 
 
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def _revoke_all_sessions(db: Session, user_id: str) -> int:
+    rows = db.scalars(
+        select(UserSession).where(
+            UserSession.user_id == user_id,
+            UserSession.revoked_at.is_(None),
+        )
+    ).all()
+    now = datetime.now(UTC)
+    for row in rows:
+        row.revoked_at = now
+    return len(rows)
+
+
 def _token_response(db: Session, user: User, request: Request, org_id: str | None = None):
     role = None
     if org_id:
@@ -73,13 +91,6 @@ def _token_response(db: Session, user: User, request: Request, org_id: str | Non
             )
         )
         role = member.role if member else None
-    access = issue_access_token(
-        user_id=user.id,
-        email=user.email,
-        org_id=org_id,
-        role=role,
-        is_super_admin=user.is_super_admin,
-    )
     session_row = UserSession(
         user_id=user.id,
         refresh_jti="pending",
@@ -89,10 +100,18 @@ def _token_response(db: Session, user: User, request: Request, org_id: str | Non
     )
     db.add(session_row)
     db.flush()
+    access = issue_access_token(
+        user_id=user.id,
+        email=user.email,
+        org_id=org_id,
+        role=role,
+        is_super_admin=user.is_super_admin,
+        session_id=session_row.id,
+    )
     refresh = issue_refresh_token(user_id=user.id, session_id=session_row.id)
     session_row.refresh_jti = jwt.decode(refresh, options={"verify_signature": False})["jti"]
     user.last_login_at = datetime.now(UTC)
-    db.flush()
+    db.commit()
     return {
         "access_token": access,
         "refresh_token": refresh,
@@ -104,6 +123,12 @@ def _token_response(db: Session, user: User, request: Request, org_id: str | Non
 
 @router.post("/register", status_code=201)
 def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
+    consume_rate_limit(
+        f"auth:register:ip:{sha256_hex(_client_ip(request))}",
+        limit=30,
+        window_seconds=3600,
+        message="Too many registration attempts. Try again later.",
+    )
     email = payload.email.lower().strip()
     if db.scalar(select(User).where(User.email == email)):
         raise Conflict("An account with this email already exists.")
@@ -142,6 +167,20 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
 
 @router.post("/login")
 def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+    ip_key = sha256_hex(_client_ip(request))
+    email_key = sha256_hex(payload.email.lower().strip())
+    consume_rate_limit(
+        f"auth:login:ip:{ip_key}",
+        limit=60,
+        window_seconds=300,
+        message="Too many sign-in attempts. Try again later.",
+    )
+    consume_rate_limit(
+        f"auth:login:email:{email_key}",
+        limit=15,
+        window_seconds=300,
+        message="Too many sign-in attempts. Try again later.",
+    )
     user = authenticate_user(db, payload.email, payload.password)
     db.commit()
     return _token_response(db, user, request)
@@ -151,6 +190,12 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
 def demo_login(request: Request, db: Session = Depends(get_db)):
     if not SETTINGS.demo_mode:
         raise NotFound("Demo mode is disabled.")
+    consume_rate_limit(
+        f"auth:demo-login:ip:{sha256_hex(_client_ip(request))}",
+        limit=30,
+        window_seconds=300,
+        message="Too many demo sign-in attempts. Try again later.",
+    )
     user = db.scalar(select(User).where(User.email == SETTINGS.demo_email))
     if user is None:
         raise NotFound("Demo account is not seeded yet. Run the seed script.")
@@ -187,6 +232,7 @@ def refresh(payload: RefreshRequest, request: Request, db: Session = Depends(get
         user_id=user.id,
         email=user.email,
         is_super_admin=user.is_super_admin,
+        session_id=session_row.id,
     )
     db.commit()
     return {
@@ -224,7 +270,13 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
 
 
 @router.post("/verify-email")
-def verify_email(token: str, db: Session = Depends(get_db)):
+def verify_email(token: str, request: Request, db: Session = Depends(get_db)):
+    consume_rate_limit(
+        f"auth:verify-email:ip:{sha256_hex(_client_ip(request))}",
+        limit=30,
+        window_seconds=3600,
+        message="Too many verification attempts. Try again later.",
+    )
     token_hash = sha256_hex(token)
     user = db.scalar(select(User).where(User.email_verification_token_hash == token_hash))
     if user is None:
@@ -239,8 +291,24 @@ def verify_email(token: str, db: Session = Depends(get_db)):
 
 
 @router.post("/request-password-reset")
-def request_password_reset(payload: PasswordResetRequest, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == payload.email.lower().strip()))
+def request_password_reset(
+    payload: PasswordResetRequest, request: Request, db: Session = Depends(get_db)
+):
+    ip_key = sha256_hex(_client_ip(request))
+    email = payload.email.lower().strip()
+    consume_rate_limit(
+        f"auth:reset-request:ip:{ip_key}",
+        limit=10,
+        window_seconds=3600,
+        message="Too many password reset requests. Try again later.",
+    )
+    consume_rate_limit(
+        f"auth:reset-request:email:{sha256_hex(email)}",
+        limit=5,
+        window_seconds=3600,
+        message="Too many password reset requests. Try again later.",
+    )
+    user = db.scalar(select(User).where(User.email == email))
     response: dict = {"ok": True, "message": "If the account exists, a reset link has been issued."}
     if user is not None:
         raw = secrets.token_urlsafe(32)
@@ -266,7 +334,15 @@ def request_password_reset(payload: PasswordResetRequest, db: Session = Depends(
 
 
 @router.post("/reset-password")
-def reset_password(payload: PasswordResetConfirm, db: Session = Depends(get_db)):
+def reset_password(
+    payload: PasswordResetConfirm, request: Request, db: Session = Depends(get_db)
+):
+    consume_rate_limit(
+        f"auth:reset-confirm:ip:{sha256_hex(_client_ip(request))}",
+        limit=30,
+        window_seconds=3600,
+        message="Too many password reset attempts. Try again later.",
+    )
     token_hash = sha256_hex(payload.token)
     user = db.scalar(select(User).where(User.password_reset_token_hash == token_hash))
     if user is None:
@@ -279,6 +355,8 @@ def reset_password(payload: PasswordResetConfirm, db: Session = Depends(get_db))
     user.hashed_password = hash_password(payload.new_password)
     user.password_reset_token_hash = None
     user.password_reset_expires_at = None
+    # A password reset invalidates every existing session (refresh + access).
+    _revoke_all_sessions(db, user.id)
     db.commit()
     return {"ok": True}
 
@@ -297,8 +375,16 @@ def change_password(
     if problems:
         raise ValidationError("Password does not meet the requirements: " + "; ".join(problems))
     user.hashed_password = hash_password(payload.new_password)
+    _revoke_all_sessions(db, user.id)
     db.commit()
     return {"ok": True}
+
+
+@router.post("/sessions/revoke-all")
+def revoke_all_sessions(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    count = _revoke_all_sessions(db, user.id)
+    db.commit()
+    return {"ok": True, "revoked": count}
 
 
 @router.get("/sessions")

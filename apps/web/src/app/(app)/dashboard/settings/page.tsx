@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Building2, ClipboardCopy, Power, ShieldAlert, Trash2, UserPlus, Users } from "lucide-react";
+import { Building2, ClipboardCopy, KeyRound, Laptop, LogOut, Power, ShieldAlert, Trash2, UserPlus, Users } from "lucide-react";
 
 import { ErrorState, TableSkeleton } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
@@ -31,10 +31,31 @@ interface Member {
   full_name: string | null;
 }
 
-const roles = ["OWNER", "ADMIN", "DEVELOPER", "ANALYST", "APPROVER", "VIEWER"];
+const roles = [
+  "OWNER",
+  "ADMIN",
+  "SECURITY_ENGINEER",
+  "POLICY_MANAGER",
+  "DEVELOPER",
+  "APPROVER",
+  "AUDITOR",
+  "VIEWER",
+];
+
+interface UserSessionRow {
+  id: string;
+  user_agent: string;
+  ip_address: string;
+  created_at: string;
+  expires_at: string;
+  revoked: boolean;
+}
 
 export default function SettingsPage() {
-  const { orgId, refresh } = useAuth();
+  const { orgId, refresh, logout } = useAuth();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const queryClient = useQueryClient();
   const [orgName, setOrgName] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -65,6 +86,47 @@ export default function SettingsPage() {
     queryKey: ["gateway-status", orgId],
     queryFn: () => api<GatewayStatus>("/api/v1/gateway/status"),
     enabled: Boolean(orgId),
+  });
+  const sessions = useQuery({
+    queryKey: ["account-sessions"],
+    queryFn: () => api<{ sessions: UserSessionRow[] }>("/api/v1/auth/sessions"),
+  });
+
+  const changePassword = useMutation({
+    mutationFn: () => {
+      if (newPassword.length < 12) throw new Error("New password must be at least 12 characters.");
+      if (!/[a-z]/.test(newPassword) || !/[A-Z]/.test(newPassword) || !/\d/.test(newPassword) || !/[^A-Za-z0-9]/.test(newPassword)) {
+        throw new Error("Password must include upper case, lower case, a number and a symbol.");
+      }
+      if (newPassword !== confirmPassword) throw new Error("The new passwords do not match.");
+      return api("/api/v1/auth/change-password", {
+        method: "POST",
+        body: { current_password: currentPassword, new_password: newPassword },
+      });
+    },
+    onSuccess: async () => {
+      toast.success("Password changed. Sign in again with your new password.");
+      await logout();
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Could not change password"),
+  });
+
+  const revokeSession = useMutation({
+    mutationFn: (sessionId: string) => api(`/api/v1/auth/sessions/${sessionId}`, { method: "DELETE" }),
+    onSuccess: () => {
+      toast.success("Session revoked");
+      void queryClient.invalidateQueries({ queryKey: ["account-sessions"] });
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Could not revoke session"),
+  });
+
+  const revokeAllSessions = useMutation({
+    mutationFn: () => api("/api/v1/auth/sessions/revoke-all", { method: "POST", body: {} }),
+    onSuccess: async () => {
+      toast.success("All devices signed out");
+      await logout();
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Could not sign out sessions"),
   });
 
   useEffect(() => {
@@ -154,6 +216,7 @@ export default function SettingsPage() {
           <TabsTrigger value="members">Members</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
           <TabsTrigger value="gateway">Gateway</TabsTrigger>
+          <TabsTrigger value="security">Account security</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general">
@@ -335,6 +398,142 @@ export default function SettingsPage() {
                   The gateway process must be running for agent tool calls to resolve. If it is unreachable, calls
                   fail — they do not fall back to direct execution.
                 </p>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="security">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <KeyRound className="h-4 w-4" /> Change password
+                </CardTitle>
+                <CardDescription>
+                  Changing your password signs out every active session, including this one.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    changePassword.mutate();
+                  }}
+                  className="max-w-sm space-y-3"
+                >
+                  <div className="space-y-1.5">
+                    <Label htmlFor="current-password">Current password</Label>
+                    <Input
+                      id="current-password"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={currentPassword}
+                      onChange={(event) => setCurrentPassword(event.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="new-password">New password</Label>
+                    <Input
+                      id="new-password"
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      value={newPassword}
+                      onChange={(event) => setNewPassword(event.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="confirm-new-password">Confirm new password</Label>
+                    <Input
+                      id="confirm-new-password"
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                    />
+                  </div>
+                  <p className="text-[10.5px] leading-5 text-muted-foreground">
+                    At least 12 characters, upper and lower case, a number and a symbol.
+                  </p>
+                  <Button type="submit" size="sm" disabled={changePassword.isPending}>
+                    Change password
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex-row items-center justify-between space-y-0">
+                <div>
+                  <CardTitle className="flex items-center gap-2 text-sm">
+                    <Laptop className="h-4 w-4" /> Sessions
+                  </CardTitle>
+                  <CardDescription>Devices with a refresh session for your account.</CardDescription>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => revokeAllSessions.mutate()}
+                  disabled={revokeAllSessions.isPending}
+                >
+                  <LogOut className="h-3.5 w-3.5" /> Sign out all devices
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {sessions.isLoading ? (
+                  <p className="text-[11px] text-muted-foreground">Loading sessions…</p>
+                ) : sessions.isError ? (
+                  <ErrorState
+                    message={sessions.error instanceof Error ? sessions.error.message : "Could not load sessions"}
+                  />
+                ) : (
+                  (sessions.data?.sessions ?? []).map((session) => {
+                    const expired = new Date(session.expires_at).getTime() < Date.now();
+                    const active = !session.revoked && !expired;
+                    return (
+                      <div
+                        key={session.id}
+                        className="flex items-start justify-between gap-3 rounded-lg border p-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-[11px] font-medium">
+                            {session.user_agent || "Unknown device"}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-muted-foreground">
+                            {session.ip_address || "unknown IP"} · started {formatDate(session.created_at)} · expires{" "}
+                            {formatDate(session.expires_at)}
+                          </p>
+                          <p
+                            className={
+                              active
+                                ? "mt-1 text-[10px] font-medium text-emerald-600"
+                                : "mt-1 text-[10px] text-muted-foreground"
+                            }
+                          >
+                            {active ? "Active" : session.revoked ? "Revoked" : "Expired"}
+                          </p>
+                        </div>
+                        {active ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 text-[10.5px]"
+                            onClick={() => revokeSession.mutate(session.id)}
+                            disabled={revokeSession.isPending}
+                          >
+                            Revoke
+                          </Button>
+                        ) : null}
+                      </div>
+                    );
+                  })
+                )}
+                {!sessions.isLoading && !sessions.isError && (sessions.data?.sessions ?? []).length === 0 ? (
+                  <p className="text-[11px] text-muted-foreground">No sessions recorded yet.</p>
+                ) : null}
               </CardContent>
             </Card>
           </div>

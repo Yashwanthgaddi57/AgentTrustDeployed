@@ -73,6 +73,12 @@ class Settings(BaseModel):
     smtp_ssl: bool = False
 
     slack_webhook_url: str = ""
+
+    # Contact page: public address to display (optional) and the internal
+    # mailbox that receives contact form notifications.
+    contact_email: str = ""
+    contact_notify_email: str = ""
+    contact_rate_limit_per_hour: int = Field(default=5, ge=1, le=1000)
     
     
     audit_retention_days: int = Field(default=365, ge=0)
@@ -205,6 +211,9 @@ def get_settings() -> Settings:
         smtp_starttls=_as_bool(env.get("SMTP_STARTTLS"), True),
         smtp_ssl=_as_bool(env.get("SMTP_SSL"), False),
         slack_webhook_url=env.get("SLACK_WEBHOOK_URL", ""),
+        contact_email=env.get("CONTACT_EMAIL", "").strip(),
+        contact_notify_email=env.get("CONTACT_NOTIFY_EMAIL", "").strip(),
+        contact_rate_limit_per_hour=int(env.get("CONTACT_RATE_LIMIT_PER_HOUR", "5")),
         audit_retention_days=int(env.get("AUDIT_RETENTION_DAYS", "365")),
         audit_archive_path=env.get("AUDIT_ARCHIVE_PATH", "./data/audit-archive"),
         otel_exporter_otlp_endpoint=env.get("OTEL_EXPORTER_OTLP_ENDPOINT", ""),

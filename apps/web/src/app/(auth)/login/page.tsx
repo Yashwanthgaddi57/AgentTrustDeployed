@@ -53,7 +53,7 @@ export default function LoginPage() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
-                <Link href="/contact" className="text-[11px] text-muted-foreground hover:text-foreground">
+                <Link href="/forgot-password" className="text-[11px] text-muted-foreground hover:text-foreground">
                   Forgot password?
                 </Link>
               </div>

@@ -3,15 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import {
-  ApiError,
-  api,
-  clearSession,
-  getAccessToken,
-  getOrgId,
-  setOrgId,
-  setSession,
-} from "@/lib/api";
+import { ApiError, api, clearSession, getOrgId, setOrgId } from "@/lib/api";
 import type { Organization, User } from "@/lib/types";
 
 interface AuthState {
@@ -26,7 +18,7 @@ interface AuthContextValue extends AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, fullName: string) => Promise<void>;
   demoLogin: () => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   switchOrg: (orgId: string) => void;
   refresh: () => Promise<void>;
 }
@@ -44,16 +36,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const load = useCallback(async () => {
-    const token = getAccessToken();
-    if (!token) {
-      setState((prev) => ({ ...prev, loading: false, user: null, organizations: [], orgId: null }));
-      return;
-    }
     try {
       const me = await api<{ user: User; memberships: { org_id: string; role: string }[] }>(
         "/api/v1/auth/me",
+        { redirectOnAuthError: false },
       );
-      const orgs = await api<{ organizations: Organization[] }>("/api/v1/organizations");
+      const orgs = await api<{ organizations: Organization[] }>("/api/v1/organizations", {
+        redirectOnAuthError: false,
+      });
       let orgId = getOrgId();
       if (!orgId || !orgs.organizations.some((org) => org.id === orgId)) {
         orgId = orgs.organizations[0]?.id ?? null;
@@ -67,13 +57,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error: null,
       });
     } catch (error) {
-      clearSession();
+      if (!(error instanceof ApiError && error.status === 401)) {
+        clearSession();
+      }
       setState({
         user: null,
         organizations: [],
         orgId: null,
         loading: false,
-        error: error instanceof ApiError ? error.message : "Could not load session.",
+        error: error instanceof ApiError && error.status === 401 ? null : error instanceof Error ? error.message : "Could not load session.",
       });
     }
   }, []);
@@ -82,31 +74,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void load();
   }, [load]);
 
-  const finishLogin = useCallback(
-    async (payload: { access_token: string; refresh_token?: string }) => {
-      setSession(payload.access_token, payload.refresh_token ?? null, null);
-      const orgs = await api<{ organizations: Organization[] }>("/api/v1/organizations");
-      const orgId = orgs.organizations[0]?.id ?? null;
-      if (orgId) setOrgId(orgId);
-      const me = await api<{ user: User }>("/api/v1/auth/me");
-      setState({
-        user: me.user,
-        organizations: orgs.organizations,
-        orgId,
-        loading: false,
-        error: null,
-      });
-    },
-    [],
-  );
+  const finishLogin = useCallback(async () => {
+    const orgs = await api<{ organizations: Organization[] }>("/api/v1/organizations", {
+      redirectOnAuthError: false,
+    });
+    const orgId = orgs.organizations[0]?.id ?? null;
+    if (orgId) setOrgId(orgId);
+    const me = await api<{ user: User }>("/api/v1/auth/me", { redirectOnAuthError: false });
+    setState({
+      user: me.user,
+      organizations: orgs.organizations,
+      orgId,
+      loading: false,
+      error: null,
+    });
+  }, []);
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const payload = await api<{ access_token: string; refresh_token: string }>(
-        "/api/v1/auth/login",
-        { method: "POST", body: { email, password }, auth: false, orgScoped: false },
-      );
-      await finishLogin(payload);
+      await api("/api/v1/auth/login", {
+        method: "POST",
+        body: { email, password },
+        auth: false,
+        orgScoped: false,
+      });
+      await finishLogin();
       router.push("/dashboard");
     },
     [finishLogin, router],
@@ -114,26 +106,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = useCallback(
     async (email: string, password: string, fullName: string) => {
-      const payload = await api<{ access_token: string; refresh_token: string }>(
-        "/api/v1/auth/register",
-        { method: "POST", body: { email, password, full_name: fullName }, auth: false, orgScoped: false },
-      );
-      await finishLogin(payload);
+      await api("/api/v1/auth/register", {
+        method: "POST",
+        body: { email, password, full_name: fullName },
+        auth: false,
+        orgScoped: false,
+      });
+      await finishLogin();
       router.push("/onboarding");
     },
     [finishLogin, router],
   );
 
   const demoLogin = useCallback(async () => {
-    const payload = await api<{ access_token: string; refresh_token: string }>(
-      "/api/v1/auth/demo-login",
-      { method: "POST", auth: false, orgScoped: false },
-    );
-    await finishLogin(payload);
+    await api("/api/v1/auth/demo-login", {
+      method: "POST",
+      auth: false,
+      orgScoped: false,
+    });
+    await finishLogin();
     router.push("/dashboard");
   }, [finishLogin, router]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await api("/api/v1/auth/logout", { method: "POST", auth: false, orgScoped: false });
+    } catch {
+      // Even if the API is unreachable, clear local state and return to login.
+    }
     clearSession();
     setState({ user: null, organizations: [], orgId: null, loading: false, error: null });
     router.push("/login");

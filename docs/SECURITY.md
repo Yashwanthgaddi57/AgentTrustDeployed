@@ -15,7 +15,7 @@ Send a private report to the maintainers with:
 - impact and the preconditions required,
 - any suggested remediation.
 
-The repository contains a placeholder address (`security@example.com`) in the marketing pages. Replace it with a monitored address before publishing a deployment. This project does not currently offer a bug bounty or a guaranteed response SLA; reports are handled on a best-effort basis.
+Contact details are configured through `CONTACT_EMAIL` and `CONTACT_NOTIFY_EMAIL`; no hardcoded address is shipped. Set both to monitored mailboxes before publishing a deployment. This project does not currently offer a bug bounty or a guaranteed response SLA; reports are handled on a best-effort basis.
 
 Please do not include production credentials, customer data or third-party systems in a report.
 

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { API_BASE, api, getAccessToken, getOrgId } from "@/lib/api";
+import { api, apiDownload } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { AuditEvent } from "@/lib/types";
 
@@ -52,16 +52,8 @@ export default function AuditPage() {
   });
 
   async function exportAudit(fmt: "json" | "csv") {
-    const token = getAccessToken();
-    const orgId = getOrgId();
     try {
-      const response = await fetch(`${API_BASE}/api/v1/audit/export/download?fmt=${fmt}&days=${days}`, {
-        headers: {
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
-          ...(orgId ? { "x-organization-id": orgId } : {}),
-        },
-      });
-      if (!response.ok) throw new Error(`Export failed with HTTP ${response.status}`);
+      const response = await apiDownload(`/api/v1/audit/export/download?fmt=${fmt}&days=${days}`);
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
