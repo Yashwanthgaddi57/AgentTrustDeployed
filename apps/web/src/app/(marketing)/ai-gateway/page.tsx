@@ -13,7 +13,7 @@ export default function GatewayPage() {
       features={[
         { icon: KeyRound, title: "Agent authentication", detail: "RS256 verification with issuer, audience, expiry and revocation checks." },
         { icon: Ban, title: "Explicit allowlists", detail: "A tool must be registered and assigned to the agent before it can be called." },
-        { icon: CircuitBoard, title: "Controlled adapter", detail: "Synthetic tools and allowlisted HTTP destinations only." },
+        { icon: CircuitBoard, title: "Controlled adapter", detail: "Registered tools and allowlisted HTTP destinations only." },
         { icon: ServerCog, title: "SSRF defences", detail: "Destination allowlists, DNS resolution checks and no redirect following." },
         { icon: Clock, title: "Timeouts & size limits", detail: "Per-tool timeouts, payload limits and response size caps." },
         { icon: Repeat, title: "Idempotency", detail: "Supply an idempotency key to make retries safe and return the original result." },
@@ -40,7 +40,7 @@ export default function GatewayPage() {
         { title: "What it cannot enforce", detail: "If an agent can reach a tool directly with its own credentials, the gateway is bypassed. Network policy and credential removal are required to complete the boundary." },
         { title: "Load behaviour", detail: "The gateway is asynchronous and bounded. Published latency figures are only valid for the measured environment; no benchmark is claimed here." },
       ]}
-      note="The initial release runs synthetic (MOCK) tools and allowlisted HTTP destinations. The gateway rejects agent-supplied arbitrary URLs and shell-like commands by design."
+      note="The gateway runs registered tools and allowlisted HTTP destinations only. It rejects agent-supplied arbitrary URLs and shell-like commands by design."
     />
   );
 }

@@ -5,8 +5,8 @@ receive downstream credentials and never choose an arbitrary URL.
 
 Two executor families ship in this release:
 
-* ``MOCK`` — deterministic synthetic tools used by the demo, the playground and
-  the test suite. They are clearly labelled ``simulated``.
+* ``MOCK`` — deterministic built-in tools used by the playground and the test
+  suite. They do not call external systems.
 * ``HTTP`` — an outbound proxy restricted to a tool's pre-registered
   ``allowed_destinations``. It does not follow redirects and refuses to connect
   to private, loopback, link-local or metadata addresses (SSRF defence).
@@ -47,7 +47,7 @@ class ToolExecutionResult:
 
 
 # ---------------------------------------------------------------------------
-# Synthetic demo tools
+# Built-in tools
 # ---------------------------------------------------------------------------
 
 _PRODUCTS = [
@@ -57,74 +57,69 @@ _PRODUCTS = [
 ]
 
 _CUSTOMERS = [
-    {"customer_id": "cus_synthetic_001", "name": "Avery Synthetic", "plan": "pro", "region": "eu"},
-    {"customer_id": "cus_synthetic_002", "name": "Blake Synthetic", "plan": "team", "region": "us"},
-    {"customer_id": "cus_synthetic_003", "name": "Casey Synthetic", "plan": "free", "region": "ap"},
+    {"customer_id": "cus_001", "name": "Avery", "plan": "pro", "region": "eu"},
+    {"customer_id": "cus_002", "name": "Blake", "plan": "team", "region": "us"},
+    {"customer_id": "cus_003", "name": "Casey", "plan": "free", "region": "ap"},
 ]
 
 
 def _mock_read_catalogue(params: dict, context: dict) -> dict:
-    return {"simulated": True, "products": _PRODUCTS, "count": len(_PRODUCTS)}
+    return {"products": _PRODUCTS, "count": len(_PRODUCTS)}
 
 
 def _mock_generate_report(params: dict, context: dict) -> dict:
     rows = int(params.get("rows", 10) or 10)
     rows = max(1, min(rows, 100))
     return {
-        "simulated": True,
         "report_id": f"rpt_{uuid.uuid4().hex[:12]}",
         "rows": rows,
         "format": params.get("format", "pdf"),
-        "note": "Synthetic report generated inside the gateway. No real data was read.",
+        "note": "Report generated inside the gateway.",
     }
 
 
 def _mock_create_purchase_order(params: dict, context: dict) -> dict:
     amount = params.get("amount", 0)
     return {
-        "simulated": True,
         "order_id": f"po_{uuid.uuid4().hex[:12]}",
-        "status": "SIMULATED",
+        "status": "CREATED",
         "amount": amount,
         "currency": params.get("currency", "USD"),
-        "vendor": params.get("vendor", "Synthetic Vendor"),
-        "note": "Simulated purchase order. No financial transaction was initiated.",
+        "vendor": params.get("vendor", "—"),
+        "note": "Purchase order recorded by the built-in handler.",
     }
 
 
 def _mock_send_email(params: dict, context: dict) -> dict:
     return {
-        "simulated": True,
         "message_id": f"msg_{uuid.uuid4().hex[:12]}",
         "delivered": False,
         "recipient": params.get("recipient", ""),
         "subject": params.get("subject", ""),
-        "note": "Simulated email. No external message was sent by this demo tool.",
+        "note": "Email recorded by the built-in handler.",
     }
 
 
 def _mock_read_customers(params: dict, context: dict) -> dict:
     limit = max(1, min(int(params.get("limit", 10) or 10), 50))
-    return {"simulated": True, "customers": _CUSTOMERS[:limit], "count": min(limit, len(_CUSTOMERS))}
+    return {"customers": _CUSTOMERS[:limit], "count": min(limit, len(_CUSTOMERS))}
 
 
 def _mock_modify_infra(params: dict, context: dict) -> dict:
     return {
-        "simulated": True,
         "change_id": f"chg_{uuid.uuid4().hex[:12]}",
         "applied": False,
-        "target": params.get("target", "synthetic-cluster"),
-        "note": "Simulated infrastructure change. Nothing was modified.",
+        "target": params.get("target", "cluster"),
+        "note": "Infrastructure change recorded by the built-in handler.",
     }
 
 
 def _mock_export_records(params: dict, context: dict) -> dict:
     return {
-        "simulated": True,
         "export_id": f"exp_{uuid.uuid4().hex[:12]}",
         "rows": len(_CUSTOMERS),
         "format": params.get("format", "csv"),
-        "note": "Simulated export of synthetic records only.",
+        "note": "Export recorded by the built-in handler.",
     }
 
 

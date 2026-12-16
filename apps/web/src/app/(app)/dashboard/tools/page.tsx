@@ -167,7 +167,7 @@ export default function ToolsPage() {
             className="border-0"
             icon={<Wrench className="h-7 w-7" />}
             title={q ? "No tools match this search" : "No tools registered"}
-            description="Register a synthetic or allowlisted HTTP tool. Arbitrary URLs and shell commands are rejected by design."
+            description="Register a built-in or allowlisted HTTP tool. Arbitrary URLs and shell commands are rejected by design."
             action={<Button size="sm" onClick={() => setCreateOpen(true)}><Plus className="h-3.5 w-3.5" /> Register tool</Button>}
           />
         ) : (
@@ -227,7 +227,7 @@ export default function ToolsPage() {
       </Card>
 
       <p className="mt-3 text-[10px] leading-5 text-muted-foreground">
-        Synthetic tools execute in-process simulators. HTTP tools require an allowlisted destination and are
+        Built-in tools run inside the gateway. HTTP tools require an allowlisted destination and are
         checked for SSRF at execution time. Disabling a tool denies new calls immediately.
       </p>
 
@@ -268,7 +268,7 @@ export default function ToolsPage() {
               <div className="space-y-1.5">
                 <Label htmlFor="tool-type">Type</Label>
                 <select id="tool-type" value={toolType} onChange={(event) => setToolType(event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2 text-xs">
-                  <option value="MOCK">MOCK (simulated)</option>
+                  <option value="MOCK">MOCK (built-in)</option>
                   <option value="HTTP">HTTP (allowlisted)</option>
                 </select>
               </div>
@@ -288,12 +288,9 @@ export default function ToolsPage() {
 
             {toolType === "MOCK" ? (
               <div className="space-y-1.5">
-                <Label htmlFor="tool-handler">Mock handler</Label>
+                <Label htmlFor="tool-handler">Built-in handler</Label>
                 <Input id="tool-handler" value={handler} onChange={(event) => setHandler(event.target.value)} placeholder="Defaults to the tool name" />
-                <p className="text-[10px] text-muted-foreground">
-                  Available simulators include read_product_catalogue, create_purchase_order, send_simulated_email,
-                  modify_simulated_infrastructure, export_synthetic_records, read_synthetic_customers and generate_report.
-                </p>
+                <p className="text-[10px] text-muted-foreground">The handler defaults to the tool name.</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">

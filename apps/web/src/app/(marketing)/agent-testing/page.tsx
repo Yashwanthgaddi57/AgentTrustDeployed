@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, FileDown, FlaskConical, GitBranch, ListChecks, Repeat2, ShieldOff, Timer, Users } from "lucide-react";
+import { CheckCircle2, FileDown, GitBranch, ListChecks, Repeat2, ShieldOff, Timer, Users } from "lucide-react";
 
 import { ProductPage } from "@/components/marketing/product-page";
 
@@ -18,7 +18,6 @@ export default function AgentTestingPage() {
         { icon: Users, title: "Cross-tenant attempts", detail: "Reference another tenant's resource and confirm the firewall blocks it." },
         { icon: ListChecks, title: "Invalid parameters", detail: "Send schema-invalid payloads and confirm validation denies them." },
         { icon: GitBranch, title: "Regression suites", detail: "Re-run the same suite after a policy change and diff the results." },
-        { icon: FlaskConical, title: "Synthetic targets", detail: "All demo tools are simulators; no external side effects occur." },
         { icon: FileDown, title: "Exportable reports", detail: "Download run results from the API for CI pipelines and reviews." },
         { icon: CheckCircle2, title: "Explicit scoring", detail: "passed / total from executed cases, with every mismatch visible." },
       ]}
@@ -32,7 +31,7 @@ export default function AgentTestingPage() {
       sections={[
         { title: "Test the engine, not a mock", detail: "Cases execute against the same evaluate_request pipeline the gateway uses. A passing test is evidence about the real decision path." },
         { title: "What is not covered", detail: "Approval replay, concurrent budget exhaustion and SSRF are covered by the automated pytest security suite, not by the generic case runner." },
-        { title: "Scope", detail: "Tests run only against your own organization's synthetic tools and agents. AgentTrust does not provide unrestricted offensive scanning." },
+        { title: "Scope", detail: "Tests run only against your own organization's tools and agents. AgentTrust does not provide unrestricted offensive scanning." },
         { title: "CI integration", detail: "Use JSON output and a non-zero exit code on failure to gate deployments on policy regressions." },
       ]}
       note="A high pass rate means the cases you wrote passed. It does not prove the absence of vulnerabilities."

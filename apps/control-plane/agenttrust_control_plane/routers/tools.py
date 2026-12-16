@@ -273,8 +273,8 @@ async def test_tool(
     tool = _get_tool(db, ctx, tool_id)
     if tool.tool_type == "MOCK":
         if (tool.handler or tool.name) not in MOCK_HANDLERS:
-            return {"ok": False, "detail": "No mock handler is registered for this tool."}
-        return {"ok": True, "detail": "Mock handler is registered and ready.", "simulated": True}
+            return {"ok": False, "detail": "No built-in handler is registered for this tool."}
+        return {"ok": True, "detail": "Built-in handler is registered and ready."}
     if tool.tool_type == "HTTP":
         from agenttrust.core.executor import assert_destination_allowed
 

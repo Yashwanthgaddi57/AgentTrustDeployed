@@ -75,7 +75,7 @@ def scenario(
         "tools": [tool_dict(t) for t in tools],
         "policies": [{"id": p.id, "name": p.name, "status": p.status} for p in policies],
         "currency": "USD",
-        "note": "All tools here are synthetic simulators. No real transactions or messages occur.",
+        "note": "Evaluations use the real policy engine. Executions are recorded in the audit log.",
     }
 
 

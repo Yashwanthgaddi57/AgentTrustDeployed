@@ -1,9 +1,8 @@
 """Public, read-only demonstration endpoints.
 
-These endpoints only exist when ``DEMO_MODE=true``. They evaluate synthetic
-requests against the real deterministic policy engine for the seeded demo
-organization. They never execute tools, never create approvals and never touch
-real customer data.
+These endpoints only exist when ``DEMO_MODE=true``. They evaluate requests
+against the real deterministic policy engine for the demo organization. They
+never execute tools, never create approvals and never touch real data.
 """
 
 from __future__ import annotations
@@ -100,7 +99,7 @@ def demo_scenario(request: Request, db: Session = Depends(get_db)):
             }
             for t in tools
         ],
-        "note": "Synthetic demo. Evaluations use the real policy engine; nothing is executed.",
+        "note": "Evaluations use the real policy engine; nothing is executed.",
     }
 
 
@@ -133,6 +132,5 @@ def demo_evaluate(payload: DemoEvaluateRequest, request: Request, db: Session = 
         else None,
         "matched_rule_id": outcome.policy_evaluation.matched_rule_id if outcome.policy_evaluation else None,
         "firewall_actions": outcome.firewall_findings,
-        "simulated": True,
         "executed": False,
     }

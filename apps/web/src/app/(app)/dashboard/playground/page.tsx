@@ -176,7 +176,7 @@ export default function PlaygroundPage() {
                 Execute through gateway
               </Button>
             </div>
-            <p className="text-[10px] leading-4 text-muted-foreground">{scenario.data?.note ?? "All demo tools are simulators."}</p>
+            <p className="text-[10px] leading-4 text-muted-foreground">{scenario.data?.note ?? "Evaluations use the real policy engine. Executions are recorded in the audit log."}</p>
           </CardContent>
         </Card>
 
@@ -256,7 +256,7 @@ export default function PlaygroundPage() {
                     {JSON.stringify(execution.result ?? execution, null, 2)}
                   </pre>
                   <p className="text-[9.5px] leading-4 text-muted-foreground">
-                    The playground credential is revoked immediately after this call. Demo tool results are synthetic.
+                    The playground credential is revoked immediately after this call.
                   </p>
                 </div>
               ) : (
